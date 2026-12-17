@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Keep map.png alongside this file. Flat printed field; artwork is not 3D obstacles.
+     Yellow outer rectangle: 3.2 x 2.4 m, centered on world origin.
+     Full image is retained, including the surrounding labels. -->
+<sdf version="1.9">
+  <world name="collabark_field">
+    <gravity>0 0 -9.81</gravity>
+    <physics name="default" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <scene>
+      <ambient>0.75 0.75 0.75 1</ambient>
+      <background>0.72 0.79 0.86 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0 0 6 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.15 0.15 0.15 1</specular>
+      <direction>-0.3 -0.4 -1</direction>
+      <cast_shadows>true</cast_shadows>
+    </light>
+    <model name="surrounding_floor">
+      <static>true</static>
+      <link name="floor">
+        <collision name="floor_collision">
+          <pose>0 0 -0.05 0 0 0</pose>
+          <geometry><box><size>12 12 0.1</size></box></geometry>
+          <surface><friction><ode><mu>1</mu><mu2>1</mu2></ode></friction></surface>
+        </collision>
+        <visual name="floor_visual">
+          <pose>0 0 -0.05 0 0 0</pose>
+          <geometry><box><size>12 12 0.1</size></box></geometry>
+          <material>
+            <ambient>0.34 0.38 0.42 1</ambient>
+            <diffuse>0.34 0.38 0.42 1</diffuse>
+            <specular>0 0 0 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="printed_field">
+      <static>true</static>
+      <!-- Image bounds used for calibration: x=55..1425, y=192..1104. -->
+      <pose>0.1775182482 -0.1078947368 0 0 0 0</pose>
+      <link name="map">
+        <!-- Visual decal only: collision is the continuous floor at z=0. -->
+        <visual name="map_image">
+          <pose>0 0 0.0005 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>3.8125547445 3.6210526316</size></plane></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>file:///mnt/d/_project/03-learning/Gazebo_sim/world_model/map.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>1</roughness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <uri>file:///mnt/d/_project/03-learning/Gazebo_sim/Models/main_vehicle/model.sdf</uri>
+      <name>main_vehicle</name>
+      <!-- Lower left of the playable rectangle; heading towards image top. -->
+      <pose>-1.32 -0.93 0.003 0 0 1.57079632679</pose>
+    </include>
+    <gui fullscreen="false">
+      <camera name="user_camera">
+        <pose>0 -4.6 5.8 0 0.9 1.57079632679</pose>
+      </camera>
+    </gui>
+  </world>
+</sdf>
+
+

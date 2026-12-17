@@ -14,3 +14,5 @@ datasets/
 # AGENTS.md
 /.archify/
 /out.dat
+.vscode
+docs/superpowers/plans
