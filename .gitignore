@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+*.log
+runs/
+tmp/
+.tmp/
+dist/
+models/
+skill/reference/*.sqlite
+skill/reference/*.sqlite-*
+datasets/
+# AGENTS.md
+/.archify/
+/out.dat
