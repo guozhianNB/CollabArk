@@ -1,0 +1,1964 @@
+MYD-JMX95X
+Linux 软件开发指南
+
+文件状态：
+[ ] 草稿
+[ √ ] 正式发布
+
+文件编号：
+文件版本：
+作
+者：
+发布日期：
+最近更新：
+
+MYIR-MYD-JMX95X-SW-DG-ZH-L6.12.49
+V1.0[文档]
+MSW0061
+2026-06-24
+2026-06-24
+
+Copyright © 2010－2026 版权所有 深圳市米尔电子有限公司
+
+版 本 历 史
+版本
+
+作者
+
+审核者
+
+日期
+
+备注
+
+V1.0[文档]
+
+MSW0061
+
+MSW0041
+
+2026-06-24
+
+正式版本发布
+
+1
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+目
+
+软件开发指南
+
+录
+
+版 本 历 史 ...................................................................................................................1
+目 录 ............................................................................................................................. 2
+1. 系统开发概述 ........................................................................................................... 4
+2. 如何搭建开发环境 ...................................................................................................5
+2.1. 使用 Ubuntu 主机编译 ..................................................................................................... 5
+2.2. 使用 docker 容器编译 .......................................................................................................5
+
+3. 认识 Linux SDK 结构 ..............................................................................................7
+3.1. 获取 SDK .............................................................................................................................. 7
+3.2. 获取源码 ............................................................................................................................... 7
+3.2.1. 从发布资料获取源码压缩包 ................................................................................7
+3.2.2. 通过 github 获取 .................................................................................................. 7
+3.3. SDK 目录介绍 ...................................................................................................................... 9
+
+4. 搭建基本的 Yocto 环境 ....................................................................................... 11
+4.1. 简介 .....................................................................................................................................11
+4.2. 快速编译开发板镜像 ....................................................................................................... 12
+
+5. 如何烧录系统镜像 ................................................................................................ 15
+5.1. 制作 TF 卡启动器 ............................................................................................................. 16
+5.2. 制作 TF 卡烧录器 ............................................................................................................. 18
+5.3. 使用 UUU 烧录镜像 ........................................................................................................ 19
+
+6. 安装交叉编译链 .....................................................................................................20
+7. 板级支持包的单独编译和更新 ............................................................................22
+7.1. 板级支持包介绍 ................................................................................................................22
+7.2. 板载 BootLoader 编译与更新 ...................................................................................... 24
+7.2.1. 获取 Bootloader 源码 .......................................................................................24
+7.2.2. 编译 Bootloader ................................................................................................ 25
+7.2.3. 更新 Bootloader ................................................................................................ 27
+2
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+7.3. 板载 Kernel 编译与更新 .................................................................................................29
+7.3.1. 获取 Kernel 源码 ................................................................................................ 29
+7.3.2. 编译 Kernel ..........................................................................................................29
+7.3.3. 更新 Kernel ..........................................................................................................30
+
+8. 如何适配底板硬件 ................................................................................................ 32
+8.1. meta-bsp 层介绍 ............................................................................................................. 32
+8.2. 如何创建自己的 machine ..............................................................................................34
+8.2.1. 在 Yocto 创建一个板子配置 ............................................................................ 34
+8.2.2. 在 uboot 创建板子配置文件 ............................................................................34
+8.3. 如何创建您的设备树 ....................................................................................................... 37
+8.3.1. 板载设备树层级的介绍 ......................................................................................37
+8.3.2. 设备树的添加 .......................................................................................................38
+8.4. 如何根据您的硬件配置 CPU 功能管脚 ........................................................................39
+8.5. 如何使用自己配置的管脚 ............................................................................................... 41
+8.5.1. U-boot 中使用 GPIO 管脚 ................................................................................41
+8.5.2. 用户空间使用 GPIO 管脚 ..................................................................................41
+
+9. 参考资料 ................................................................................................................. 42
+
+
+Linux kernel 开源社区 ....................................................................................................42
+
+
+
+Yoto 项目 BSP 开发指南 ................................................................................................. 42
+
+
+
+Yocto 项目 Linux 内核开发手册 .................................................................................... 42
+
+
+
+Yocto 开发指导 ..................................................................................................................42
+
+3
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+1. 系统开发概述
+本文主要介绍如何搭建编译环境、获取源码、编译和烧录镜像、根据发布的源码定制
+化产品以及定制化应用，如想直接烧录发布资料/02-Images 中的编译镜像 burn 镜像和 full
+镜像，并参考第五章节进行烧录。
+
+4
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+2. 如何搭建开发环境
+本章主要介绍基于 MYD-JMX95X 开发板进行环境搭建，包括整个开发流程所需的一
+些软硬件环境，包括必要的硬件配件，软件工具等，具体的准备工作下面将进行详细介
+绍。
+Yocto 项目的构建对开发主机的要求比较高，要求处理器具有双核以上 CPU，8GB 以
+上内存，500GB 硬盘或更高配置。
+
+2.1. 使用 Ubuntu 主机编译
+使用 Ubuntu22.04 64bit 版本编译的用户执行以下命令安装必要的依赖库或命令，确
+保编译时不会出现由于缺少依赖导致的问题。
+myir@server:~$ sudo apt-get update
+myir@server:~$ sudo apt-get -f -y install git build-essential \
+diffstat texinfo gawk chrpath socat doxygen dos2unix python3 bison \
+flex libssl-dev u-boot-tools mono-devel mono-complete curl lrzsz lzop \
+python3-distutils pseudo python3-sphinx g++-multilib bc python3-pip \
+libc6-dev-i386 jq git-lfs pigz zstd liblz4-tool cpio file autoconf automake \
+xinetd tftpd nfs-kernel-server minicom libncurses5-dev dos2unix screen \
+zstd lz4 python3-pyelftools python3-setuptools swig
+myir@server:~$ sudo pip3 install jsonschema pyelftools
+
+2.2. 使用 docker 容器编译
+对于已经使用 Linux 系统，但希望使用一个隔离的环境编译 SDK 代码，官方提供了 d
+ocker 的配置方法如下：
+首先下载官方 docker 库：
+myir@server:~$ git clone https://github.com/nxp-imx/imx-docker.git
+进入 imx-docker 目录修改 env.sh 如下：
+myir@server:~$ cd imx-docker
+myir@server:~$ vi env.sh
+#!/bin/bash
+# Here are some default settings.
+# Make sure DOCKER_WORKDIR is created and owned by current user.
+# Docker
+DOCKER_IMAGE_TAG="imx-yocto"
+DOCKER_WORKDIR="/media/system1/home/myir/MYD-JMX95" #Docker 挂载的工作
+目录
+# Yocto
+5
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+IMX_RELEASE="imx-6.12.49-2.2.0" #NXP i.MX BSP 版本号
+YOCTO_DIR="${DOCKER_WORKDIR}/${IMX_RELEASE}-build"
+MACHINE="myd-jmx95-15x15-lpddr5" #目标硬件平台
+DISTRO="fsl-imx-xwayland" #系统发行版配置
+IMAGES="myir-image-emmc"
+REMOTE="https://github.com/nxp-imx/imx-manifest"
+BRANCH="imx-linux-walnascar" #yocto 项目分支
+MANIFEST=${IMX_RELEASE}".xml"
+然后修改 docker-run.sh 添加如下内容：
+myir@server:~$ vi docker-run.sh
+......
+# source the common variables
+. ./env.sh
+# run the docker image
+docker run -it --rm \
+--network host \
+--security-opt seccomp=unconfined \
+--volume ${HOME}:${HOME} \
+--volume ${DOCKER_WORKDIR}:${DOCKER_WORKDIR} \
+--volume $(pwd)/${IMX_RELEASE}:${DOCKER_WORKDIR}/${IMX_RELEASE} \
+"${DOCKER_IMAGE_TAG}" \
+$1
+修改完成后创建并进入 docker：
+myir@server:~$ ./docker-build.sh Dockerfile-Ubuntu-22.04
+myir@server:~$ ./docker-run.sh
+myir@4332d527eded:/media/system1/home/myir/MYD-JMX95$
+此时参考第三章节将 SDK 源码拷贝到当前工作目录，即可在 docker 环境下编译。
+
+6
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+3. 认识 Linux SDK 结构
+3.1. 获取 SDK
+以下源码统称为 SDK，用户可以根据米尔提供的 SDK 包进行镜像编译，该 SDK 包位
+于（路径：/04-Sources/）目录下，我们还提供了可以直接烧录的镜像，镜像位于（路
+径：/02-Images/）中，SDK 文件功能描述如下表：
+表 3-1. SDK 文件说明
+
+SDK 文件名称
+
+描述
+
+MYD-JMX95X-Distribution-L6.12.49Vx.y.z.tar.gz
+
+包含 Yocto 基本源码。开发者可以通过 SDK 来创建特定的软件，
+例如操作系统、uboot、kernel 等等，也可以直接编译镜像。
+
+3.2. 获取源码
+我们提供两种获取源码的方式，一种是直接从米尔发布资料 04-sources 目录中获取压
+缩包，另外一种是使用 repo 获取位于 github 上实时更新的源码进行构建，请用户根据实
+际需要选择其中一种进行构建。由于 Yocto 构建前需要下载文件系统中所有软件包到本
+地，为了快速构建，MYD-JMX95X 已经把相关的软件打包好，可以直接解压使用，减少
+重复下载的时间。
+
+3.2.1. 从发布资料获取源码压缩包
+源码包在米尔开发包资料 04-Sources/MYD-JMX95X-Distribution-L6.12.49-V1.0.0.tar.
+gz。拷贝压缩包到用户指定目录，如解压 Yocto 源码包到工作目录 myd-jmx95x-yocto：
+myir@server:~$ tar -zxf MYD-JMX95X-Distribution-L6.12.49-V1.0.0.tar.gz
+
+3.2.2. 通过 github 获取
+目前 MYD-JMX95X 开发板的 BSP 源代码和 Yocto 源代码均使用了 github 托管并将
+保持长期更新，代码仓库地址请查看《MYD-JMX95X SDK 发布说明-V1.0》。用户可以
+使用 repo 获取和同步 github 上的代码。具体操作方法如下：
+使用 repo 时需要先配置 repo，先创建一个 bin 目录，在将 repo 文件（路径：/04-So
+urces/）拷贝到 bin 目录下面。然后设置 repo 的环境变量，即可使用 repo 拉取 yocto 源
+码，操作如下：
+myir@server:~$ mkdir -p ~/bin
+myir@server:~$ cp repo ~/bin
+myir@server:~$ chmod a+x ~/bin/repo
+myir@server:~$ export PATH=~/bin:${PATH}
+myir@server:~$ export REPO_URL='https://mirrors.ustc.edu.cn/aosp/git-repo.git/'
+myir@server:~$ mkdir -p myd-jmx95x-yocto
+myir@server:~$ cd myd-jmx95x-yocto
+myir@server:~$ repo init -u https://github.com/MYiR-Dev/myir-imx-manifest.git --no-clone-bundle --depth=1 -m myir-6.12.49-2.2.0.xml -b 6.12.49-walnascar --repo-url=https://mirrors.ustc.edu.cn/aosp/git-repo  
+myir@server:~$ repo sync 
+myir@server:~$ ls
+myir-setup-release.sh  README.md  setup-environment  sources
+代码同步成功之后，同样在 myd-jmx95x-yocto 目录下得到 04-Sources/MYD-JMX95
+X-Distribution-L6.12.49-Vx.y.z.tar.gz 源码包一样的目录内容。
+
+8
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+3.3. SDK 目录介绍
+根据 3.1 章中解压出来的 SDK 压缩包目录，下面对主要的目录进行比较详细的介绍。
+myir@PC:~/myd-jmx95x-yocto$ tree -L 2
+.
+├── myir-setup-release.sh -> sources/meta-myir/tools/myir-setup-release.sh
+├── README.md -> sources/meta-myir/README.md
+├── setup-environment -> sources/base/setup-environment
+└── sources
+├── base
+├── meta-arm
+├── meta-browser
+├── meta-clang
+├── meta-freescale
+├── meta-freescale-3rdparty
+├── meta-freescale-distro
+├── meta-freescale-ml
+├── meta-imx
+├── meta-myir
+├── meta-nxp-connectivity
+├── meta-nxp-demo-experience
+├── meta-openembedded
+├── meta-qt6
+├── meta-security
+├── meta-swupdate
+├── meta-timesys
+├── meta-virtualization
+└── poky
+20 directories, 3 files
+ myir-setup-release.sh：MYIR 定制的构建初始化脚本（符号链接），用于一键设
+置 MACHINE、DISTRO、创建 build 目录并接受 EULA，是启动构建的入口脚本。
+ sources/：所有 Yocto layer 的存放根目录，每个子目录均为独立的 Git 仓库，
+由 repo init + repo sync 统一管理，是整个项目最核心的源码区。
+ sources/meta-myir/：MYIR 专属定制层，包含 MYD-JMX95X 板级的 machine
+配置、测试程序、swupdate、myir-utils 等，是板子特定适配和功能扩展的最重要
+层。
+ sources/meta-openembedded/：OpenEmbedded 社区最大扩展层，提供海量通
+用软件包（python、qt、gstreamer、opencv、networkmanager 等），是功能扩展的
+主要来源。
+ sources/meta-qt6/：Qt6 框架完整支持层，提供 Qt6 库、工具、示例，用于开发
+现代图形界面应用（QML、Widgets 等）。
+ sources/meta-security/：安全相关功能层，支持加密、签名、secure boot、
+TPM、SELinux 等，用于对安全性有要求的项目。
+ sources/meta-swupdate/：SWUpdate OTA 升级框架层，支持 A/B 分区、差分
+升级、远程更新，是实现固件在线升级的核心层。
+9
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+ sources/poky/： Yocto Project 官方核心层，包含 bitbake 构建引擎、
+openembedded-core（oe-core）、meta 等基础框架，是整个 Yocto 体系的基石。
+
+10
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+4. 搭建基本的 Yocto 环境
+4.1. 简介
+Yocto 是一个开源的“umbrella”项目，意指它下面有很多个子项目，Yocto 只是把所
+有的项目整合在一起，同时提供一个参考构建项目 Poky，来指导开发人员如何应用这些
+项目，构建出嵌入式 Linux 系统。它包含 Bitbake、 OpenEmbedded-Core, 板级支持
+包，各种软件包的配置文件。
+MYD-JMX95X 提供了符合 Yocto 的配置文件，帮助开发者构建出可烧写在 MYD-JMX
+95X 板上的 Linux 系统镜像。Yocto 还提供了丰富的开发文档资源，让开发者学习并定制
+自己的系统。由于篇幅有限，不能完整介绍 Yocto 的使用，请用户自行上网搜索。
+本节适合需要对文件系统进行深度定制的开发者，希望从 Yocto 构建出符合 MYD-JM
+X95X 系列开发板的文件系统，同时基于它的定制化方法。初次体验使用或无特殊需要的
+开发者可以直接使用 MYD-JMX95X 已经提供的文件系统。
+注意：构建 Yocto 不需要加载其他编译链环境，否则会出现错误。
+
+11
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+4.2. 快速编译开发板镜像
+1)
+
+执行环境变量设置脚本
+
+在使用 Yocto 项目进行系统构建之前都需要先设置相应的环境变量，所以每次在新的
+终端窗口编译 Yocto 时请执行 Yocto 源码目录下的 myir-setup-release.sh 文件 。
+首次使用脚本设置编译环境的操作如下：
+myir@server:~$ cd myd-jmx95x-yocto
+myir@server:~$ EULA=1 DISTRO=fsl-imx-xwayland MACHINE=myd-jmx95-15x15-lpddr5 source myir-setup-release.sh -b build-jmx95x
+执行配置脚本执行完成后将自动进入生成的 build-JMX95X 目录：
+myir@server:~$ pwd
+~/myd-jmx95x-yocto/build-jmx95x
+当之后重新打开新的终端来到 Yocto 源码目录后，无需再使用 myir-setup-release.sh
+脚本进行配置，可以使用如下命令来重新配置，并自动进入 build-JMX95X 目录，除非您
+需要创建新的 build 目录，以下命令注意小数点和空格：
+myir@server:~$ . setup-environment build-jmx95x
+注意：编译 yocto 需要使用普通用户，不能使用 root 用户
+
+2)
+
+构建 myir-image-emmc 镜像
+
+JMX95X 的 DDR 有 4G 和 8G 的，用户需要根据需求去编译对应的镜像，在 myd-jmx
+95x-yocto/sources/meta-myir/meta-myir-bsp/conf/machine/myd-jmx95-15x15-lpddr5.conf
+中修改标红处配置，"mx95lp5-4g-15"为 4G 开发板配置，"mx95lp5-8g-15"为 8G 开发板配
+置：
+......
+OEI_BOARD = "mx95lp5-4g-15"
+DDR_TYPE = "lpddr5"
+DDR_FIRMWARE_NAME = " \
+lpddr5_dmem_v202409.bin \
+lpddr5_dmem_qb_v202409.bin \
+lpddr5_imem_v202409.bin \
+lpddr5_imem_qb_v202409.bin \
+"
+在这个配置文件中还有几个配置需要注意，如下：
+DISTRO_FEATURES:append = " sec_boot"
+................
+DUAL_ROOTFS = "${@bb.utils.contains('DISTRO_FEATURES', 'sec_boot', 'dual', '',
+d)}"
+SIGNED_BOOT = "${@bb.utils.contains('DISTRO_FEATURES', 'sec_boot', 'signed', '',
+d)}"
+.................
+ENABLE_DM_VERITY
+= "1"
+ENABLE_OVERLAYFS
+= "1"
+12
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+ENABLE_ROOTHASH_SIGN = "1"
+ENABLE_FITIMAGE_SIGN = "1"
+ INHERIT:remove = "create-spdx" ：添加此配置后编译镜像时将不会安装软件清
+单，如需要软件清单则不添加，影响编译时间。
+ DUAL_ROOTFS = "${@bb.utils.contains('DISTRO_FEATURES', 'sec_boot',
+'dual', '', d)}" ：添加此配置后编译生成的 burn 镜像烧录到 eMMC 的镜像分区为
+KERNEL_A+rootfs_A；KERNEL_B,ROOTFS_B 双分区，用于 OTA 升级，如不需要
+则不添加此配置。
+ DISTRO_FEATURES:append =" sec_boot" ：此配置为安全选项，打开此配置使
+能安全，编译出安全 uboot、kernel 和 dtb
+ SIGNED_BOOT = "${@bb.utils.contains('DISTRO_FEATURES', 'sec_boot',
+'signed', '', d)}"：添加此配置，wic 选择签名过的 imx-boot
+ ENABLE_DM_VERITY
+= "1"，ENABLE_OVERLAYFS
+= "1"，
+ENABLE_ROOTHASH_SIGN = "1"，ENABLE_FITIMAGE_SIGN = "1"：增加这 4
+个配置将会支持 fitimage+dm-verity+overlayfs 镜像，具体安全相关内容参考《MYDJMX95X 安全实践指南-V1.0》。
+配置完成后开始下一步编译，编译时会有在网络下载第三方源码的 fetch 过程，如果
+网络不好经常出现 fetch 错误，所以建议将发布资料中位于 04-Sources 的 downloads 文
+件下载下来，再放置在同级目录，如这里是 myd-jmx95x-yocto 目录。这里演示编译过
+程。
+ 拷贝 downloads 文件到指定目录
+从网盘下载 downloads.tar.gz 文件，首先需要拷贝到对应目录然后解压（如：myd-jm
+x95x-yocto），如红色文件所示：
+myir@server:~$ ls ~/myd-jmx95x-yocto/
+build-JMX95X myir-setup-release.sh README
+setup-environment sources downloads
+
+README-IMXBSP
+
+downloads 文件也可以直接从网上拉取，但是拉取速度取决于用户的网速，所以一般
+建议还是用网盘的 downloads 文件。一般网上拉取文件的命令如下所示：
+myir@server:~$ bitbake myir-image-emmc --runall=fetch
+ 构建完整镜像
+download 文件拷贝完成之后，接着执行以下命令构建系统：
+myir@server:~$ bitbake myir-image-emmc
+生成镜像文件为 build-JMX95X/tmp/deploy/images/myd-jmx95x/myir-image-emmcmyd-jmx95-15x15-lpddr5.rootfs.wic.zst，使用如下命令解压：
+myir@server:~$ zstd -d myir-image-emmc-myd-jmx95-15x15-lpddr5.rootfs.wic.zst
+
+3)
+
+构建 myir-image-burn 镜像
+
+为满足生产烧录镜像到 eMMC 的需要，米尔开发了适用于大批量生产的烧录方法。通
+过 SD 卡中的系统将需要烧录的系统刷写进板载的 eMMC 中。这里已经把烧录器镜像资源
+整合到 Yocto 项目中，所以用户可以利用 yocto 项目构建出烧录器镜像。
+13
+
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+本章节介绍关于如何使用 Yocto 生成 SD 卡烧录镜像，将该镜像烧录到 SD 卡后通过
+其启动可以自动将 myir-image-emmc 镜像烧录到 eMMC 中。
+ 构建 burn 烧录镜像
+执行以下命令，构建 sd 卡烧录器镜像：
+myir@server:~$ bitbake myir-image-burn
+生成镜像文件为 build-JMX95X/tmp/deploy/images/myd-JMX95X/myir-image-burn-m
+yd-jmx95-15x15-lpddr5.rootfs.wic.zst，使用如下命令解压：
+myir@server:~$ zstd -d myir-image-burn-myd-jmx95-15x15-lpddr5.rootfs.wic.zst
+ 镜像列表
+按照上面的命令构建完成之后，编译出来的 full 镜像和 burn 镜像在“build-jmx95x/tm
+p/deploy/images/myd-jmx95x/”目录。其他相关文件介绍如下表所示：
+表 4-1.镜像文件列表
+编译生成文件
+
+描述
+
+myir-image-burn-myd-jmx95-15x15lpddr5.rootfs.wic.zst
+
+SD 卡启动烧录到 EMMC 镜像，完整镜像的 zst 压缩
+包，需要使用 zstd -d 命令解压
+
+myir-image-emmc-myd-jmx95-15x15lpddr5.rootfs.wic.zst
+
+SD 卡启动镜像，完整镜像的 zst 压缩包，需要使用 zstd
+-d 命令解压
+
+myir-image-emmc-myd-jmx95.ext4
+
+EXT4 格式文件系统
+
+myir-image-burn-myd-jmx95.tar.zst
+
+文件系统压缩包
+
+Image
+
+内核镜像
+
+myd-jmx95-15x15.dtb
+
+myd-jmx95x 主设备树
+
+myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb
+
+myd-jmx95x 的 hdmi 显示设备树（默认设备树）
+
+myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb
+
+myd-jmx95x 的两个 lvds 显示设备树
+
+myd-jmx95-15x15-lvds-dual.dtb
+
+myd-jmx95x 的双路 lvds 显示设备树
+
+myd-jmx95-15x15-dsi-mipi101c.dtb
+
+myd-jmx95x 的 mipi 显示设备树
+
+myd-jmx95-15x15-4k-lt9611-lvds1ov5640.dtb
+imx-boot
+
+myd-jmx95x 的 hdmi 4K 显示设备树
+U-Boot 启动镜像。 加载内核启动
+
+14
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+5. 如何烧录系统镜像
+MYD-JMX95X 系列开发板是基于 NXP 公司 的 iMX95 系列微处理器，其启动方式多
+样，所以需要不同的更新工具与方法。更新方式主要有以下几种：
+ 制作 TF 卡启动器：适用于研发调试，快速启动等场景。
+ 制作 TF 卡烧录器：适用于批量生产烧写 emmc。
+另外由于烧写时需要调整启动方式，用户根据下表选择配置拨码开关。
+启动模式
+ARM 启动
+
+表 5-1.拨码启动方式
+SW2[B0]
+SW2[B1]
+
+SW2[B2]
+
+SW2[FORCE]
+
+UUU 下载模式
+
+GND
+
+Float
+
+GND
+
+GND
+
+eMMC 启动
+
+GND
+
+Float
+
+Float
+
+Float
+
+TF Card 启动
+
+Float
+
+GND
+
+GND
+
+Float
+
+15
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+5.1. 制作 TF 卡启动器
+本小节将会把 full 镜像直接烧录到 TF 卡中用于开发板的启动、测试、软件调试，并
+不能将镜像烧录到 eMMC 中，您如需烧录 full 镜像到 eMMC 中请查阅 5.2 章节内容。
+
+1)
+
+准备工作
+此步骤均在 Windows 系统下制作。
+ TF 卡（不少于 8GB）
+ MYD-JMX95X 完整镜像
+ 制作镜像工具
+
+Win32DiskImager-binary.zip （路径：/03-Tools）
+表 5-2.镜像包列表
+
+目录
+myir-image-32E4D
+
+myir-image-64E8D
+
+镜像名
+
+说明
+
+myir-image-emmc-myd-jmx9515x15-lpddr5.rootfs.wic
+myir-image-burn-myd-jmx9515x15-lpddr5.rootfs.wic
+
+将镜像写入 SD 卡后，使用 SD 卡启动
+
+myir-image-emmc-myd-jmx9515x15-lpddr5.rootfs.wic
+myir-image-burn-myd-jmx9515x15-lpddr5.rootfs.wic
+
+将镜像写入 SD 卡后，使用 SD 卡启动
+
+将镜像写入 SD 卡后，再将镜像写入
+eMMC，从 eMMC 启动
+
+将镜像写入 SD 卡后，再将镜像写入
+eMMC，从 eMMC 启动
+
+请确保 Windows 的文件资源管理器下文件扩展名已经被勾选，这能确保用户在烧录
+镜像时能够准确判断镜像的类型。
+
+图 5-1. 打开文件扩展名
+
+2)
+
+制作 TF 卡启动（以 myir-image-burn 系统为例）
+
+ 将镜像文件写入 Micro SD Card
+先使用 Win32DiskImager 工具将镜像写入 SD 卡中，下面以 EMMC 的 burn 镜像写入
+SD 卡为例。
+ 写入准备
+先将 SD 卡插入读卡器中，再将读卡器插入 PC 端，待 PC 端检测到 SD 卡后，打开
+Win32DiskImager 工具，会看到软件默认识别到 SD 卡。
+
+16
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+图 5.2. 软件识别 SD 卡
+
+ 选择镜像
+识别到 SD 卡后，点击选择目录，找到 EMMC 镜像文件所在的位置，然后选择文件。
+
+图 5.3 选择镜像文件
+
+ 写入镜像
+选择对应的镜像文件后，点击 Write 按键开始进行镜像写入 SD 卡。
+
+图 5.4 写入镜像
+17
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+ 写入完成
+等待几分钟后，当写入进度条完成后，表示写入完成。
+
+图 5.5 写入完成
+
+等待写入完成，大约 10 多分钟完成，此速度取决于 TF 卡的读写速度。
+
+3)
+
+检查是否烧写成功
+
+当写入完成后，即可使用此 TF 进行启动，将 TF 插入开发板 TF 卡槽；并将拨码开关
+调至 TF 卡启动（请参考表 5-1）即可启动系统。
+
+5.2. 制作 TF 卡烧录器
+为满足生产烧录的需要，米尔开发了适用于大批量生产的烧录方法。具体制作过程请
+按照下列步骤完成。
+1) 制作 TF 卡烧录器镜像
+通过 Yocto 构建来制作 TF 卡烧录器镜像(myir-image-burn-myd-jmx95-15x15-lpddr5.r
+ootfs.wic.zst)，详情请查看 4.2 节，也可以在发布资料或者下载中心直接获取 TF 卡烧录器
+镜像。
+2) 将烧录器镜像烧写进 TF 卡
+制作 TF 卡启动器即将 sd 卡烧录镜像写进 TF 卡，请参考 5.1 节，与 5.1 节内容不同
+的是，需要将烧录的对象更换为 myir-image-burn-myd-jmx95-15x15-lpddr5.rootfs.wic.zs
+t。
+3) 烧录镜像到 eMMC
+设置 TF 卡方式启动（请参考表 5-1），将 TF 插入开发板的 TF 卡槽（J6），插上电
+源。系统启动后开始自动烧写镜像至 eMMC。可以接上 debug 串口(J7)查看烧录状态。
+
+18
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+5.3. 使用 UUU 烧录镜像
+UUU（Universal Update Utility，全称 i.MX Universal Update Utility）是 NXP 官
+方推出的新一代固件烧录工具（也叫 mfgtools v3），专门用于 i.MX 系列处理器的镜像
+烧写。它取代了老的 MFGTool，支持 Linux 和 Windows 平台，主要通过 USB OTG
+接口将镜像快速烧录到开发板的 eMMC、SD 卡、NAND、NOR Flash 等存储介质中。
+下面介绍如何使用 UUU 烧录镜像到开发板中，UUU 的工具在 03-Tools/MYD_JMX95
+X_UUU.zip,需解压后使用。解压出的目录内容如图所示：
+
+图 5-6. UUU 烧录工具目录
+
+使用 UUU 烧录时只需要将最新编译出的 myir-image-emmc-myd-jmx95-15x15-lpddr5.
+rootfs.wic 文件和将 imx-boot 文件放入对应的 xxExD 目录中。
+使用 UUU 工具下载之前先使用一根双头的 USB 数据线，一端连接在 USB 2.0（J
+4）下面一个接口，一端连接在 PC 端，将开发板断电,然后将拨码开关调整至下载模式，
+如表 5-1 所示，上电。然后点击 MYD-JMX95X_xxExD.vbs 即可进行镜像烧录。如图所
+示：
+
+图 5-7. 运行.vbs 文件界面图
+
+然后给开发板上电，即可开始烧录镜像，等待进度为 100%，即完成镜像烧录。开发
+板串口端打印如图所示：
+
+图 5-8. 串口端烧录成功图
+
+19
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+6. 安装交叉编译链
+我们在使用 Yocto 构建完系统镜像之后，还可以使用 Yocto 构建一套可扩展的 SDK。
+在米尔提供的发布资料中包含两个编译好的 SDK 包，位于：03-Tools/Toolchains/，文件
+功能描述如下表：
+表 6-1.编译工具链
+工具链文件名
+fsl-imx-xwayland-glibc-x86_64-myir-imageemmc-armv8a-myd-jmx95-15x15-lpddr5toolchain-6.12-walnascar.sh
+
+描述
+包含一个独立的交叉开发工具链还提供 qmake, 目标平
+台的 sysroot, Qt 应用开发所依赖的库和头文件等。用
+户可以直接使用这个 SDK 来建立一个独立的开发环境
+
+ 拷贝 SDK 到 Linux 目录
+将 SDK 压缩包拷贝到 Ubuntu 下的用户工作目录，得到安装脚本文件，如下：
+fsl-imx-xwayland-glibc-x86_64-myir-image-emmc-armv8a-myd-jmx95-15x15-lpddr5-toolc
+hain-6.12-walnascar.sh
+ 构建交叉编译工具链
+对米尔提供的 SDK 做构建说明，使用如下命令生成 SDK 包：
+myir@server:~$ bitbake myir-image-emmc -c populate_sdk
+生成的交叉编译链在目录 build-JMX95X/tmp/deploy/sdk 下。
+ 执行安装脚本
+以普通用户权限执行 shell 脚本， 运行中会提示安装路径， 默认在/opt目录下。本例
+程把 qt 工具链安装在/home/myir/JMX95X/目录，如下：
+myir@server:~$ mkdir jmx95x;cd ~/jmx95x
+myir@server:~$ ./fsl-imx-xwayland-glibc-x86_64-myir-image-emmc-armv8a-myd-jmx9515x15-lpddr5-toolchain-6.12-walnascar.sh
+NXP i.MX Release Distro SDK installer version 6.12-walnascar
+============================================================
+Enter target directory for SDK (default: /opt/fsl-imx-xwayland/6.12-walnascar):
+/hom
+e/myir/jmx95x/
+You are about to install the SDK to "/home/myir/jmx95x/". Proceed [Y/n]? y
+Extracting SD
+K............................................................................................................................................
+..............................................................................................................................................
+..............................................................................................................................................
+..............................................................................................................................................
+........................................................................done
+Setting it up...done
+SDK has been successfully set up and is ready to be used.
+Each time you wish to use the SDK in a new shell session, you need to source t
+he environment setup script e.g.
+20
+
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+初始化坏境变量：
+myir@server:~$ source /home/myir/jmx95x/environment-setup-armv8a-poky-linux
+ 测试 SDK
+使用$CC 或者$CXX 来测试交叉编译的 gcc 和 g++是否被安装完成：
+myir@server:~$ $CC -v
+Using built-in specs.
+COLLECT_GCC=aarch64-poky-linux-gcc
+COLLECT_LTO_WRAPPER=/media/disk_p/dhf/LM93X/sdk-full/sysroots/x86_64-pokysd
+k-linux/usr/libexec/aarch64-poky-linux/gcc/aarch64-poky-linux/14.3.0/lto-wrapper
+Target: aarch64-poky-linux
+......此处省略
+Supported LTO compression algorithms: zlib zstd
+gcc version 14.3.0 (GCC)
+同样方法请自行安装用于基础开发的工具链。安装两个工具链的时候，请指定不同目
+录，请勿使用相同目录，否则会出现文件相互覆盖情形。
+
+21
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+7. 板级支持包的单独编译和更新
+7.1. 板级支持包介绍
+为了适配用户新的硬件平台，首先需要了解米尔的 MYD-JMX95X 开发板提供了哪些
+资源，具体的信息可以查看《MYD-JMX95X SDK 发布说明-V1.0》。除此之外我们也对 B
+SP 各个部分中需要改动的一些文件列表整理出来，方便用户查找和修改，具体内容如下
+表所示：
+表 7-1.添加配置信息
+项目
+U-boot
+
+Kernel
+
+设备树
+
+说明
+
+configs/myd_jmx95_15x15_defconfig
+
+开发板 uboot 配置表
+
+arch/arm/dts/myd-jmx95-15x15-u-boot.dtsi
+
+U-Boot 引导程序用的补充设备树
+
+arch/arm/dts/myd-jmx95-15x15.dts
+
+uboot 主设备树
+
+arch/arm64/configs/myd_jmx95_15x15_defconfig
+
+内核配置表
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15.dts
+
+myd-JMX95X 主设备树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-lt9611lvds1-ov5640.dts
+
+myd-JMX95X 的 hdmi 显示设备
+树（默认设备树）
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-lvds0lvds1-ov5640.dts
+
+myd-JMX95X 的双 7 寸 lvds 显示
+设备树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-lvdsdual.dts
+
+myd-JMX95X 的双路屏显示设备
+树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-dsimipi101c.dts
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-4k-lt9611lvds1-ov5640.dts
+
+myd-JMX95X 的 mipi 显示设备树
+myd-JMX95X 的 hdmi 4K 显示设
+备树
+
+i.MX95 采用多核异构架构（6×Cortex-A55 + Cortex-M7 + Cortex-M33），与传统
+单核 A 系列处理器不同，启动主控是 Cortex-M33。上电后 A55 集群处于复位状态，直
+到 CM33 将系统环境准备好后才被唤醒。
+MYD-JMX95X 的正常启动过程如下：
+ Bootrom：i.MX95 的 BootROM 由 CM33 ROM 和 ELE ROM（EdgeLock
+Secure Enclave）协同工作。ROM 是芯片内置的共享存储器，上电后硬件默认唤醒
+M33 并将程序计数器指向 ROM 地址，M33 成为第一个执行代码的核心。A55 此时
+仍处于复位状态，等待 M33 准备好系统环境。CM33 ROM 负责"搬砖"——检测启动
+设备、加载 AHAB 2.0 容器、搬运镜像；ELE ROM 负责"安检"——验证容器签名、
+确保启动链可信。两者配合实现了从硬件复位到加载第一个用户固件的完整过渡。
+
+ OEI：OEI（Optional Executable Image，可选可执行镜像）是 BootROM 在启
+动容器中加载并执行的一段 OEM 可定制固件，运行在 CM33 的 TCM（紧耦合存
+储器）中。它的典型用途是初始化外部 DDR 内存（LPDDR5/LPDDR4X PHY 训练
+22
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+和控制器配置），为后续加载大型固件（如 System Manager、ATF、U-Boot）提供
+DDR 运行空间。因为 BootROM 本身的代码空间和片上 SRAM 极其有限，无法容
+纳完整的 DDR 初始化逻辑和硬件相关时序参数，所以 NXP 将 DDR 初始化独立为
+一个可替换的镜像组件，由 BootROM 加载执行后再回到主流程
+ System Manager：System Manager 是运行在 Cortex-M33 上的系统管理固
+件，负责整个 SoC 的资源初始化与全生命周期管理。它配置硬件隔离分区，管理电
+源域与时钟树，提供传感器监控服务，并负责唤醒 Cortex-A55 和 Cortex-M7 核
+心。它是 BootROM 和 OEI 之后的第一个完整用户固件，也是整个系统运行期间持
+续存活的资源管理中心。
+ UBOOT SPL：SPL 的主要作用是初始化外部内存，然后把 Uboot 拷贝到外部
+内存中运行，所以它自己是运行在内部内存中的 。
+ ATF：ARM 可信固件为 ARMv8-a 提供了安全世界软件的参考实现，包括在异
+常级别 3（EL3）执行的安全监视器。实现了各种 ARM 接口标准，如：电源状态协
+调接口（PSCI）受信任的板引导要求（TBBR，ARM DEN0006C-1）SMC 调用、系
+统控制和管理接口。
+ OP-TEE：OP-TEE 由 ATF 在启动阶段加载并初始化，与普通操作系统
+（Linux）并行运行，但二者之间由 TrustZone 硬件隔离。Linux 侧通过
+GlobalPlatform TEE Client API 与 TEE 通信，安全应用（TA）运行在 TEE 内部，
+由 OP-TEE OS 调度和管理。
+ UBOOT：U-Boot 是启动链中 A55 侧的最后一个固件阶段，运行在 DDR 中，
+位于 EL2 或 EL1。它完成从固件到操作系统的"最后交接"——加载内核镜像、设备
+树、initramfs，设置内核命令行参数，然后跳转到内核入口。在 i.MX95 中，U-Boot
+还需通过 MU 与 CM33 System Manager 交互，协调电源和资源管理。
+ Kernel：Linux Kernel 是系统的操作系统核心，接管 U-Boot 传递的硬件环境
+后，完成架构级初始化（MMU、GIC、Timer）、设备驱动探测与加载、根文件系统
+挂载，最终启动 init 进程将控制权移交给用户空间。此后 CM33 System Manager
+仍持续在后台运行，通过 SCMI 协议为 Linux 提供电源、时钟、温度监控等系统服
+务。
+下面章节重点讲述用户基于我们提供的 Bootloader, Kernel 和 Yocto 源代码和数据
+进行的流程。
+
+23
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+7.2. 板载 BootLoader 编译与更新
+i.MX95 的启动引导体系是一个多组件协同的启动链。上电后，片上 ROM 首先根据
+eFUSE 或 IO 电平确定启动介质，加载 OEI（OEM Electronically-signed Image）容器
+镜像。该容器由 NXP imx-mkimage 工具打包生成，内部按顺序集成了 System Manage
+r（SM）、ATF（Arm Trusted Firmware）、OP-TEE 以及 U-Boot 四个关键固件。SM
+是最早运行的 SoC 级固件（前代 i.MX8 中称为 SCFW），负责电源管理、时钟树和分
+区复位等系统基础管控；随后 ATF（BL31）运行于 EL3，提供 PSCI 电源管理和异常等
+级切换服务；OP-TEE 运行于 S-EL1，为上层应用提供运行时环境；U-Boot 运行于 EL
+2，是整条链路的最后一环，负责外设初始化、内核镜像加载和设备树传递，最终将控制
+权交给 Linux 内核。因此，本章所讨论的"BootLoader 编译与更新"涵盖从 OEI 容器打
+包到 SM、ATF、OP-TEE、U-Boot 各组件的完整编译与更新流程。
+
+7.2.1. 获取 Bootloader 源码
+1) 从发布资料获取源码
+用户可从发布资料 04-Sources 将 Bootloader 源码压缩包 MYD-JMX95X-BootloaderL2025.04-V1.0.0.tar.gz 下载解压到主机，资源包包含了所有的 bsp 组件。
+myir@server:~$ tar -xf MYD-JMX95X-Bootloader-L2025.04-V1.0.0.tar.gz
+目录结构如下：
+myir@server:~$ tree -L 1 MYD-JM95X-Bootloader-L2025.04-V1.0.0/
+MYD-JM95X-Bootloader-L2025.04-V1.0.0/
+├── a_env.sh
+├── arm-gnu-toolchain-14.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+├── arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi.tar.xz
+├── bootloader
+├── build-bootloader.sh
+└── m_env.sh
+1 directory, 5 files
+ a_env.sh：A55 核不带 qt 的工具链的环境配置脚本
+ arm-gnu-toolchain-14.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz：A55 核工具
+链
+ arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi.tar.xz：M33 核心工具链
+ Bootloader：bsp 资源包，包含 oei、sm、optee、atf、uboot 源码，imxmkimage 工具包
+ build-bootloader.sh：一键编译脚本
+ m_env.sh：M33 核工具链配置脚本
+
+24
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+7.2.2. 编译 Bootloader
+获取 uboot 源码后有两种方式编译，第一种方式从 github 获取的源码使用 Yocto 指定
+编译，第二种方式从发布资料中获取的 Bootloader 源码，里面包含 imx-atf、imx-boot、m
+yir-imx-uboot 源码，可在已声明编译链的前提下单独编译出 imx-boot 用来更新，下面分别
+介绍两种编译方式。
+ Yocto 下编译 Bootloader
+进入 yocto 源码目录 myd-jmx95x-yocto，修改 sources/meta-myir/meta-myir-bsp/reci
+pes-bsp/u-boot/u-boot-imx-common_2025.04.inc 文件如下：
+......
+UBOOT_SRC ?= "git:///media/disk_p/myir-imx-uboot;protocol=file"
+SRCBRANCH = "develop_v2025.04"
+LOCALVERSION ?= "-${SRCBRANCH}"
+SRCREV = "e78f488a9e8228fddf1f8d941412688ffe2f9a2f"
+.................
+将 UBOOT_SRC 改为 uboot 源码本地地址，SRCREV 改为自动获取 commit 值，就
+能在 Yocto 环境下单独编译 uboot 源码或者使用本地已修改后的 uboot 源码参照第四章节
+编译镜像。
+按照 4.2 节配置好环境变量，执行下面的命令编译 bootloader:
+myir@server:~$ bitbake imx-boot
+注意：每次修改之后都要提交至 git
+ 发布资料单独编译 Bootloader
+解压后，输入下面命令开始编译，在编译前需参照第六章节声明编译链。
+myir@server:~$ ./build-bootloader.sh
+==========================================
+MYD-JMX95 Bootloader Build Script
+SOC: iMX95 | REV: B0 | DDR: lpddr5
+Target: flash_all
+==========================================
+==========================================
+OEI Board Configuration
+==========================================
+Select DDR memory size for OEI:
+1) 4G DDR (mx95lp5-4g-15)
+2) 8G DDR (mx95lp5-8g-15)
+Enter choice [1-2] (default: 1): 1 #根据开发板配置选择
+最后编译完成的文件会保存在和脚本同级目录的 output/4g 中，内容如下：
+myir@server:~$ ls output/4g/*
+output/4g/build.log
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+25
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+output/4g/imx-boot
+output/4g/imx-boot-20260625_101257.bin
+output/4g/imx-boot-myd-jmx95-15x15-lpddr5-sd.bin-flash_all
+output/4g/imx-boot-tagged
+这里 imx-boot 和 imx-boot-tagged 是一样的，imx-boot 属于后者的链接文件。
+
+26
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+7.2.3. 更新 Bootloader
+1) 烧录 imx-boot 到 eMMC
+注意：安全镜像的 uboot，需要替换参考《MYD-JMX95X 安全功能实践指南-V1.0》。
+拷贝编译的 imx-boot 到开发板，查看对应分区：
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/partitions
+major minor #blocks name
+179
+179
+179
+179
+179
+179
+179
+
+0
+1
+2
+3
+4
+32
+64
+
+30535680
+286720
+14946304
+286720
+14946304
+4096
+4096
+
+mmcblk0
+mmcblk0p1
+mmcblk0p2
+mmcblk0p3
+mmcblk0p4
+mmcblk0boot0
+mmcblk0boot1
+
+执行下面命令，把 imx-boot 拷贝到对应开发板中，用户也可以使用 SD 卡或者 U 盘等
+方式完成本操作，以下将以 scp 的方式拷贝举例，请根据实际情况自行选择适合的方式传
+输 imx-boot 文件，举例说明的开发板服务器 ip 为 192.168.40.105，由于网络环境不同，
+请使用实际环境中的真实的 ip 地址。
+myir@server:~$ scp imx-boot root@192.168.40.105:~/
+输入以下命令烧录。
+root@myd-jmx95-15x15-lpddr5:~#
+root@myd-jmx95-15x15-lpddr5:~#
+root@myd-jmx95-15x15-lpddr5:~#
+root@myd-jmx95-15x15-lpddr5:~#
+root@myd-jmx95-15x15-lpddr5:~#
+root@myd-jmx95-15x15-lpddr5:~#
+
+echo 0 > /sys/block/mmcblk0boot0/force_ro
+echo 0 > /sys/block/mmcblk0boot1/force_ro
+dd if=imx-boot of=/dev/mmcblk0boot0
+dd if=imx-boot of=/dev/mmcblk0boot1
+echo 1 > /sys/block/mmcblk0boot0/force_ro
+echo 1 > /sys/block/mmcblk0boot1/force_ro
+
+2) 烧录 imx-boot 到 SDcard
+拷贝编译的 imx-boot 到开发板，查看对应分区：
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/partitions
+major minor #blocks name
+179
+179
+179
+179
+179
+179
+179
+179
+179
+179
+179
+
+0
+1
+2
+3
+4
+32
+64
+96
+97
+98
+99
+
+30535680 mmcblk0
+286720 mmcblk0p1
+14946304 mmcblk0p2
+286720 mmcblk0p3
+14946304 mmcblk0p4
+4096 mmcblk0boot0
+4096 mmcblk0boot1
+31166976 mmcblk1
+262144 mmcblk1p1
+3594360 mmcblk1p2
+2097152 mmcblk1p3
+
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+27
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+执行以下命令烧录，输入该命令时注意确保 imx-boot 存在于输入命令时的目录：
+root@myd-jmx95-15x15-lpddr5:~# dd if=imx-boot of=/dev/mmcblk1 bs=1k seek=32
+
+28
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+7.3. 板载 Kernel 编译与更新
+U-boot 是一个功能非常丰富的开源启动引导程序，包括内核引导，下载更新等众多
+方面，在嵌入式领域应用十分广泛。
+
+7.3.1. 获取 Kernel 源码
+1) 通过 github 获取源码
+创建内核工作目录，然后使用如下命令下载源码：
+myir@server:~$ mkdir linux
+myir@server:~$ git clone -b develop_6.12.49 https://github.com/MYIR-Dev/myir-imx-linux.git
+2) 从发布资料获取源码
+从发布资料 04-Sources 中将 kernel 源码压缩包 MYD-JMX95X-Linux-L6.12.49-V1.0.
+0.tar.gz 下载解压到主机中使用。
+myir@server:~$ tar -xf MYD-JMX95X-Linux-L6.12.49-V1.0.0.tar.gz
+
+7.3.2. 编译 Kernel
+获取 kernel 源码后有两种方式编译，第一种方式从 github 获取的源码使用 Yocto 指
+定编译，第二种方式从发布资料中获取的 Linux 源码，里面包含 kernel 源码与编译脚本，
+可在已声明编译链的前提下单独编译出 kernel、dtb、modules 用来更新，下面分别介绍两
+种编译方式。
+ Yocto 下编译 kernel
+进入 yocto 源码目录 myd-jmx95x-yocto，修改 sources/meta-myir/meta-myir-bsp/reci
+pes-kernel/linux/linux-imx_6.12.bb 文件如下：
+......
+SRC_URI = "${LINUX_IMX_SRC}"
+LINUX_IMX_SRC ?= "git:///media/disk_p/myir-imx-linux;protocol=file;branch=${SRCBR
+ANCH}"
+SRCBRANCH = "develop_6.12.49"
+KBRANCH = "${SRCBRANCH}"
+LOCALVERSION = "-lts-next"
+SRCREV = "be5a81b491b02f7d986cc7dcb14823b4ffa4182f"
+......
+将 LINUX_IMX_SRC 改为 kernel 源码本地地址，SRCREV 改为自动获取 commit
+值，就能在 Yocto 环境下单独编译 kernel 源码或者使用本地已修改后的 kernel 源码参照
+第四章节编译镜像。
+注意：每次修改之后都要提交至 git
+ 发布资料单独更新 kernel
+29
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+解压后，得到 kernel 源码以及编译脚本：
+myir@server:~$ ls
+build-linux.sh
+myir-imx-linux
+运行一键编译脚本，将会自动编译内核、设备树和模块，在编译前需参照第六章节声
+明编译链。
+myir@server:~$ ./build-linux.sh
+最后编译完成的文件会保存在和脚本同级目录的 output 中，内容如下：
+myir@server:~$ ls output/*
+Image
+myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+myd-jmx95-15x15.dtb
+myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb
+myd-jmx95-15x15-root.dtb
+modules.tar.gz myd-jmx95-15x15-dsi-mipi101c.dtb
+myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb
+myd-jmx95-15x15-lvds-dual.dtb
+
+7.3.3. 更新 Kernel
+注意：无法单独替换安全镜像的 kernel，需要替换参考《MYD-JMX95X 安全功能实践指
+南-V1.0》。
+打开开发板串口，查看对应分区挂载：
+root@myd-jmx95-15x15-lpddr5:~# df -h
+Filesystem
+Size Used Avail Use% Mounted on
+/dev/root
+1.1G 798M 176M 82% /
+....
+/dev/mmcblk0p1 100M 36M 65M 36% /run/media/mmcblk0p1
+/dev/mmcblk0p2 3.3G 750M 2.4G 24% /run/media/mmcblk0p2
+root@myd-jmx95-15x15-lpddr5:~# df -h
+Filesystem
+Size Used Avail Use% Mounted on
+/dev/root
+14G 2.5G 11G 20% /
+............................................
+/dev/mmcblk0p1 280M 279M 1.2M 100% /run/media/mmcblk0p1
+/dev/mmcblk1p1 256M 52M 204M 21% /run/media/boot-mmcblk1p1
+/dev/mmcblk1p3 1.9G 4.1M 1.8G 1% /run/media/overlay-mmcblk1p3
+/dev/mmcblk1p2 3.1G 2.4G 478M 84% /run/media/mmcblk1p2
+tmpfs
+365M 12K 365M 1% /run/user/0
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/serial-getty@ttyLP0.service
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/getty@tty1.service
+首先通过 scp 或者其他 U 盘等存储介质的方式，将 ouput 目录下的所有文件拷贝到开
+发板的家目录下，也就是/home/root 目录下，这里以 scp 命令为例。
+myir@server:~$ scp -r output root@192.168.40.105:~/
+30
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+首先更新 Image 和设备树 dtb 文件，进入 mmcblk0p1 挂载目录/run/media/mmcblk0p
+1，可以看到开发板中默认的 Image 和设备树文件，将编译的文件替换进去，可以在替换
+前备份。
+root@myd-jmx95-15x15-lpddr5:~# cp ~/output/Image ~/output/*.dtb /run/media/mmcbl
+k0p1
+其次更新 modules 模块，首先将/lib/modules/6.12.49-lts*备份到 linux-bak，然后将编
+译好的 modules.tar.gz 解压到根目录就可以完成更新。
+root@myd-jmx95-15x15-lpddr5:~# cp /lib/modules/6.12.49-lts* ~/linux-bak
+root@myd-jmx95-15x15-lpddr5:~# tar xhmf modules.tar.gz -C / > /dev/null 2>&1
+
+31
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+8. 如何适配底板硬件
+8.1. meta-bsp 层介绍
+Yocto 项目的“层模型”是一种用于嵌入式和物联网 Linux 创建的开发模型，它将 Yo
+cto 项目与其他简单的构建系统区别开来。层模型同时支持协作和定制。层是包含相关指
+令集的存储库，这些指令集告诉 OpenEmbedded 构建系统应该做什么。
+meta-myir 层基于在 NXP 官方的 meta-imx 层建立的适用于 MYD-JMX95X 开发板的
+层，其下面的 meta-bsp 层中包含 BSP、GUI、发行版配置、中间件或应用程序的各种元
+数据和配方。用户可以在这个“层模型”的基础上适配基于 MYD-JMX95X 开发板设计的
+硬件，定制自己的应用，从而构建适合自己的系统镜像，本节主要介绍 meta-myir 层下面
+的 meta-bsp 层，其包含的具体内容如下：
+myir@server:~$ tree -a -L 1 myd-jmx95x-yocto/sources/meta-myir/meta-myir-bsp/
+myd-jmx95x-yocto/sources/meta-myir/meta-myir-bsp/
+├── classes
+├── conf
+├── dynamic-layers
+├── recipes-bsp
+├── recipes-connectivity
+├── recipes-core
+├── recipes-devtools
+├── recipes-extended
+├── recipes-fsl
+├── recipes-gnome
+├── recipes-graphics
+├── recipes-kernel
+├── recipes-multimedia
+├── recipes-myir
+├── recipes-security
+├── recipes-support
+└── recipes-utils
+17 directories, 0 files
+部分层说明：
+表 8-1.meta-bsp 层内容说明
+源代码与数据
+
+描述
+
+conf
+
+包含当前层路径信息和机器软件配置
+
+recipes-bsp
+
+包含 atf、uboot 以及固件等配置信息
+
+recipes-kernel
+
+包含 linux 内核的资源与第三方固件资源
+
+recipes-myir
+
+包含文件系统的配置信息
+32
+
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+在进行系统移植时，需要重点关注的是负责硬件初始化和系统引导的 recipes-bsp 部
+分，负责 Linux 系统的内核和驱动实现的 recipes-kernel 部分。
+
+33
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+8.2. 如何创建自己的 machine
+在开发过程中，用户有时需要创建自定义板配置。本节将通过一个实例讲解用户如何
+创建属于自己的 machine。
+
+8.2.1. 在 Yocto 创建一个板子配置
+1) 选择类似 machine 文件
+复制一个类似的 machine 文件，并重命名为一个你板子的指定名字，如和 myd-jmx95
+x 类似的 machine 文件在 myd-jmx95x-yocto/sources/meta-myir/meta-myir-bsp/conf/mac
+hine 这个目录，进入这个目录，machine 文件如下：
+myir@server:~$ cd sources/meta-myir/meta-bsp/conf/machine/
+myir@server:~$ ls
+include/
+myd-jmx95-15x15-lpddr5.conf myd-lmx9x-11x11.conf
+2) 复制并重命名
+找到类似的 machine 文件后，复制并重名为你自己的 machine 文件，如：
+myir@server:~$ cp myd-jmx95-15x15-lpddr5.conf test-myd-jmx95-15x15-lpddr5.conf
+myir@server:~$ ls
+include myd-jmx95-15x15-lpddr5.conf test-myd-jmx95-15x15-lpddr5.conf
+3) 编译并测试
+当 machine 文件创建完成之后，您可以通过编译并下载测试，执行如下命令编译最小
+镜像测试：
+myir@server:~$ EULA=1 DISTRO=fsl-imx-xwayland MACHINE=test-myd-jmx95-15x15-lpddr5.conf source myir-setup-release.sh -b test-build-JMX95X
+myir@server:~$ bitbake core-image-minimal
+
+8.2.2. 在 uboot 创建板子配置文件
+在开发过程中，用户一般需要根据自己的板子要求创建属于自己的板子配置文件，本
+小节将通过一个简单实例演示如何一步步创建自己的板子配置文件。
+
+1)
+
+创建 board
+
+在创建自己的 board 配置时，用户可以在对应的板子目录通过复制并重命名建立自己
+板子配置文件，一般板子配置文件都在 uboot 源码的 board 目录。进入进入 uboot 源码 bo
+ard 子目录下的 myir 子目录，复制 myd_myd_JMX95X 文件夹为 test_JMX95X，如下所
+示：
+myir@server:~$ cd board/myir/
+myir@server:~$ cp myd_jmx95/ test-myd_jmx95/ -rf
+myir@server:~$ ls
+common/
+myd_jmx95/ test_jmx95/ myd_lmx9x/ mys_6ulx/
+34
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+进入 test_jmx95 目录，修改 myd_jmx95.c 为 test_jmx95.c;修改 Makefile，将 myd_j
+mx95.o 修改为 test_jmx95.o；
+
+2)
+
+制作板子.config 文件
+
+ 修改新创建的板子 Kconfig
+进入 test_jmx95 目录，修改 Kconfig 文件如下红色标记：
+if
+
+TARGET_TEST_JMX95_15X15
+
+config SYS_BOARD
+default "test_jmx95"
+config SYS_VENDOR
+default "myir"
+config SYS_CONFIG_NAME
+default "test_jmx95"
+接着在 arch/arm/mach-imx/imx9/Kconfig 文件增加如下红色标记内容（这个会影响 m
+ake menuconfig 配置）：
+config TARGET_TEST_JMX95_15X15
+bool "imx95_15x15_evk"
+select IMX95
+endchoice
+...
+source "board/myir/myd_jmx95/Kconfig"
+source "board/myir/test_jmx95/Kconfig"
+endif
+ 创建新板子的头文件
+从源码根目录下进入 include/configs 目录，复制 myd_jmx95.h 为 test_jmx95.h，如
+下：
+myir@server:~$ cd include/configs
+myir@server:~$ cp myd_jmx95.h test_jmx95.h
+注意：由于 SYS_CONFIG_NAME 的名字改为了 test_jmx95,所以此头文件改为
+test_jmx95.h。
+ 定制系统板子配置文件
+从源码根目录下进入 configs 目录，根据内存复制 myd_jmx95_15x15_defconfig 为
+test_jmx95_15x15_defconfig，如下：
+myir@server:~$ cd configs
+myir@server:~$ cp myd_jmx95_15x15_defconfig test_jmx95_15x15_defconfig
+经过这几个步骤基本上是已经定制好了板子，如果用户需要用 yocto 编译，那么还需
+要修改 machine 里面的设备树配置信息。
+35
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+3)
+
+软件开发指南
+
+编译
+将修改后的 uboot 提交 git 后，需要通过 Yocto 编译请参考第 4 章节的内容。
+
+36
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+8.3. 如何创建您的设备树
+8.3.1. 板载设备树层级的介绍
+设备树是一种数据结构，它通过特有的语法格式描述片上片外的设备信息。如将部分
+设备信息结构存放到 device tree 文件中。uboot 或内核最终将其 device tree 编译成 dt
+b 文件，使用过程中通过解析该 dtb 来获取板级设备信息。uboot 的 dtb 和 kernel 中
+的 dtb 是一致的。
+1) myir-imx-uboot 设备树介绍
+下面 MYD-JMX95X 的 uboot 各部分设备树的信息列表，以便用户参考：
+表 8-2. MYD-JMX95X U-boot 设备树列表
+项目
+U-boot
+
+设备树
+
+描述
+
+arch/arm/dts/myd-jmx95-15x15.dts
+
+myd-jmx95 板的 DTB 文件
+
+arch/arm/dts/myd-jmx95-15x15-u-boot.dtsi
+
+板级主要文件，包括所有外设驱
+动部分
+
+编译 myd-jmx95x 的 uboot 源码时会合并相关的所有 dts/dtsi 文件，生成 uboot 阶段
+默认使用的 myd-jmx95-15x15.dtb 文件。
+2) myir-imx-linux 设备树介绍
+myir-imx-linux 的设备树层级关系为：imx95.dtsi-> myd-jmx95-15x15.dts-> myd-jm
+x95-15x15-lt9611-lvds1-ov5640.dts、myd-jmx95-15x15-lvds0-lvds1-ov5640.dts、myd-jm
+x95-15x15-dsi-mipi101c.dts、myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dts、myd-jmx95
+-15x15-lvds-dual.dts。下面是 myd-JMX95X 的各部分设备树的详细信息列表，以便用户
+开发参考：
+表 8-3. myd-jmx95x Linux 设备树列表
+项目
+Kernel
+
+设备树
+
+描述
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15.dts
+
+myd-jmx95x 主设备树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-lt9611lvds1-ov5640.dts
+
+myd-jmx95x 的 hdmi 显示设备树
+（默认设备树）
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-lvds0lvds1-ov5640.dts
+
+myd-jmx95x 的双 lvds 7 寸屏显示
+设备树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-lvdsdual.dts
+
+myd-jmx95x 的双通道 lvds 屏显
+示设备树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-dsimipi101c.dts
+
+myd-jmx95x 的 mipi 屏显示设备
+树
+
+arch/arm64/boot/dts/myir/myd-jmx95-15x15-4klt9611-lvds1-ov5640.dts
+
+myd-jmx95x 的 4K hdmi 屏显示
+设备树
+
+imx95.dtsi
+
+板级主要文件，包括所有外设驱
+动部分
+
+37
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+8.3.2. 设备树的添加
+1) Uboot 创建设备树
+ 选择类似的设备树文件
+首先从源码根目录下进入 arch/arm/dts/目录，复制 myd-jmx95-15x15.dts 为 test-myd
+-jmx95-15x15.dts，如：
+myir@server:~$ cp myd-jmx95-15x15.dts test-myd-jmx95-15x15.dts
+然后进入 arch/arm/dts 目录，复制 myd-jmx95-15x15-u-boot.dtsi 为 test-myd-jmx9515x15-u-boot.dtsi ，如：
+myir@server:~$ cp myd-jmx95-15x15-u-boot.dtsi test-myd-jmx95-15x15-u-boot.dtsi
+ 修改板子配置文件
+然后进入源码目录下的 configs 目录，修改 myd_jmx95_15x15_defconfig 配置文件默
+认的设备树，如下：
+...
+CONFIG_DEFAULT_DEVICE_TREE="test-myd-jmx95-15x15"
+CONFIG_USB_TCPC=y
+CONFIG_TARGET_MYD_JMX95_15X15=y
+CONFIG_OF_LIBFDT_OVERLAY=y
+...
+2) Kernel 创建设备树
+MYIR 系列设备树在 arch/arm64/boot/dts/myir 目录，用户在该目录也可以通过复制 M
+YIR 的设备树重命名，以 myd-jmx95-15x15.dts 复制为 test-myd-jmx95-15x15.dts 为例，
+然后修改同目录下的 Makefile 如下。
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+dtb-$(CONFIG_ARCH_MXC)
+
++=
++=
++=
++=
++=
++=
++=
++=
+
+myd-jmx95-15x15.dtb
+myd-jmx95-15x15-root.dtb
+myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb
+myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb
+myd-jmx95-15x15-dsi-mipi101c.dtb
+myd-jmx95-15x15-lvds-dual.dtb
+test-myd-jmx95-15x15.dtb
+
+38
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+8.4. 如何根据您的硬件配置 CPU 功能管脚
+实现一个功能引脚的控制是一个较为复杂的系统开发过程之一，其中包含了引脚的配
+置，驱动的开发，应用的实现等等步骤，本节将以实例来讲解功能管脚的控制实现。
+MYD-JMX95X 板的 IO 管脚大部分定义在 arch/arm64/boot/dts/myir/myd-jmx95-15x1
+5.dts 设备树文件中。由于 NXP 已经把每一个 IO 管脚可能使用到的 IOmux 功能，以及
+与此功能相对应的 IOPAD 属性都已经准备好，定义在文件 arch/arm64/boot/dts/myir/imx
+95-pinfunc.h 中，所以用户在配置的时候只需要直接在数组中包括我们想使用的 IO 管脚
+及功能的宏就可以了。每个引脚配置条目由 6 个整数组成，代表一个管脚的 mux 和 config
+设置。前 5 个整数使用 NXP 已经在 imx95-pinfunc.h 定义好的宏指定，最后一个整数配置
+是此引脚上的 pad 设置值如上拉。IO 管脚具体信息请参考 Config Tools for i.MX 工具。
+1) 查看 pinctrl 配置规则
+>
+
+NXP pinctrl 配置格式：<mux_reg conf_reg input_reg mux_val input_val pad_val
+其中：
+
+
+
+
+
+
+
+mux_reg：复用寄存器偏移地址
+conf_reg：配置寄存器偏移地址
+input_reg：输入寄存器偏移地址
+mux_val: 复用寄存器值
+input_val:输入寄存器值
+pad_val:管脚速率、上下拉等的配置
+
+例如引脚配置如下：
+IMX95_PAD_GPIO_IO10__GPIO2_IO_BIT10
+
+0x31e
+
+在文件/arch/arm64/boot/dts/myir/imx95-pinfunc.h 中找这个宏的定义如下：
+#define IMX95_PAD_GPIO_IO10__GPIO2_IO_BIT10
+0x00 0x00
+
+0x0038 0x023C 0x0000
+
+综上所述，配置一个 pinctrl 涉及到 3 个寄存器，分别为复用寄存器、配置寄存器、输
+入寄存器。
+2) 在设备树上配置 gpio
+下面将使用 DTS 文件来进行设备硬件资源的申请及分配，用户可以在 myd-jmx95-1
+5x15.dts 文件下操作 DTS，定义 led 设备节点如下：
+leds {
+
+compatible = "gpio-leds";
+pinctrl-names = "default";
+pinctrl-0 = <&pinctrl_user_led>;
+user_led {
+label = "user-led";
+gpios = <&gpio2 10 GPIO_ACTIVE_LOW>;
+39
+
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+};
+
+};
+
+linux,default-trigger = "heartbeat";
+default-state = "off";
+
+40
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+软件开发指南
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+8.5. 如何使用自己配置的管脚
+我们在 u-boot 或 Kernel 的设备树中配置后的管脚，可以在相应在 u-boot 或 Kernel
+中进行使用，从而实现对管脚的控制。
+
+8.5.1. U-boot 中使用 GPIO 管脚
+uboot 可以直接使用命令来控制 GPIO 的设置。如设置 GPIO2_IO10，可使用下列命
+令。
+u-boot=>
+gpio: pin
+u-boot=>
+gpio: pin
+
+gpio set gpio2_10
+gpio2_10 (gpio 10) value is 1
+gpio clear gpio2_10
+gpio2_10 (gpio 10) value is 0
+
+可以用直接看到对应的开发板上 D11 的 System 灯熄灭和亮起。
+
+8.5.2. 用户空间使用 GPIO 管脚
+Linux 操作系统的体系架构分为用户态和内核态（或者用户空间和内核）。用户态即
+上层应用程序的活动空间，应用程序的执行必须依托于内核提供的资源，包括 CPU 资
+源、存储资源、I/O 资源等。为了使上层应用能够访问到这些资源，内核必须为上层应用
+提供访问的接口：即系统调用。
+Shell 是一个特殊的应用程序，俗称命令行，本质上是一个命令解释器，它下通系统
+调用，上通各种应用。使用 Shell 脚本，通常短短的几行 Shell 脚本就可以实现一个非常大
+的功能，原因就是这些 Shell 语句通常都对系统调用做了一层封装。为了方便用户和系统
+交互。
+本节将讲述在用户态如何使用 GPIO 管脚的控制两种基本方式。
+ Shell 命令
+ 系统调用
+Shell 控制管脚实质上是调用 Linux 提供的文件操作接口实现的，本节不做详细的说
+明，可查看《MYD-JMX95X Linux 软件评估指南》第 4.1 节描述。
+
+41
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+领先的嵌入式处理器模组厂商
+
+软件开发指南
+
+9. 参考资料
+ Linux kernel 开源社区
+https://www.kernel.org/
+
+ Yoto 项目 BSP 开发指南
+https://docs.yoctoproject.org/3.1.1/bsp-guide/bsp-guide.html
+
+ Yocto 项目 Linux 内核开发手册
+https://www.yoctoproject.org/docs/3.1.1/kernel-dev/kernel-dev.html
+
+ Yocto 开发指导
+https://www.yoctoproject.org/
+
+42
+深圳市米尔电子有限公司
+Web: www.myir.cn
+
+MYIR Electronics Limited
+Mail: sales.cn@myir.cn
+
+Tel: 0755-22316235
+
+

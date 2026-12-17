@@ -1,0 +1,6941 @@
+MYD-JMX95X
+Linux 软件评估指南
+
+文件状态：
+[
+
+] 草稿
+
+[ √ ] 正式发布
+
+文件编号：
+文件版本：
+作
+者：
+发布日期：
+最近更新：
+
+MYIR-MYD-JMX95X-SW-EG-ZH-L6.12.49
+V1.0[文档]
+MSW0542
+2026-07-06
+2026-07-06
+
+Copyright © 2010－2026 版权所有 深圳市米尔电子有限公司
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+版 本 历 史
+文件版本
+V1.0[文档]
+
+作者
+MSW0542
+
+审核者
+MSW0041
+
+日期
+2026-07-06
+
+1
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+备注
+正式版本发布
+
+领先的嵌入式处理器模组厂商
+
+目
+
+软件评估指南
+
+录
+
+版 本 历 史 ...................................................................................................................1
+目 录 ............................................................................................................................. 2
+1. 概述 ............................................................................................................................ 4
+1.1. 接口说明 ............................................................................................................................... 4
+1.2. 硬件资源 ............................................................................................................................... 6
+1.3. 软件资源 ............................................................................................................................... 7
+1.4. 资源列表 ............................................................................................................................... 7
+
+2. 环境准备 ....................................................................................................................9
+2.1. 开机前准备 ...........................................................................................................................9
+2.2. 工具安装 ............................................................................................................................... 9
+2.3. 串口连接 ............................................................................................................................ 10
+2.4. CRT 工具连接 .................................................................................................................... 10
+2.5. 上电启动 ............................................................................................................................ 11
+
+3. 核心资源 ................................................................................................................. 12
+3.1. CPU ......................................................................................................................................13
+3.2. GPU ..................................................................................................................................... 17
+3.3. VPU ......................................................................................................................................20
+3.4. Memory ............................................................................................................................. 24
+3.5. eMMC .................................................................................................................................27
+3.6. PMIC ................................................................................................................................... 32
+3.7. EEPROM .............................................................................................................................37
+3.8. Watchdog ......................................................................................................................... 38
+
+4. 基本外设接口 .........................................................................................................40
+4.1. GPIO ....................................................................................................................................40
+4.2. LED ...................................................................................................................................... 44
+4.3. KEY .......................................................................................................................................45
+4.4. USB ...................................................................................................................................... 48
+4.5. USB OTG ............................................................................................................................52
+4.6. Micro SD Card .................................................................................................................55
+2
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.7. RTC ...................................................................................................................................... 57
+4.8. PCIE ..................................................................................................................................... 59
+4.9. FAN 接口 ............................................................................................................................ 61
+4.10. DISPLAY ...........................................................................................................................62
+
+5. 外设通信测试 .........................................................................................................83
+5.1. RS232 ..................................................................................................................................84
+5.2. RS485 ..................................................................................................................................86
+5.3. CAN 总线 ........................................................................................................................... 88
+
+6. 网络与通信接口 .....................................................................................................91
+6.1. Ethernet ............................................................................................................................. 91
+6.2. 4G/5G 模块 ........................................................................................................................99
+6.3. WIFI 和蓝牙模块 .............................................................................................................105
+
+7. 多媒体应用 ...........................................................................................................117
+7.1. AUDIO ..............................................................................................................................117
+7.2. Camera ............................................................................................................................ 118
+
+8. 图形系统 ...............................................................................................................121
+8.1. Qt .......................................................................................................................................121
+8.2. LVGL ................................................................................................................................. 122
+
+9. 参考资料 ...............................................................................................................123
+
+3
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+1. 概述
+Linux 软件评估指南用于介绍在米尔的开发板上运行开源 Linux 系统下的核心资源与
+外设资源的测试步骤与评估方法。本文可作为前期评估指南使用，也可以作为通用系统开
+发的测试指导书使用。
+
+1.1. 接口说明
+米尔公司的 MYD-JMX95X 开发板的底板和其他开发板的共用一套底板，有一些接口
+无法在 MYD-JMX95X 开发板上进行使用，能使用的接口和对应位号如下表所示：
+表 1-1. MYD-JMX95X 接口和对应位号表
+接口名称
+USER KEY
+
+位号
+S3
+
+位号
+J20
+
+S1
+S2
+J12
+
+接口名称
+4G/5G Module
+Interface
+Debug
+USB OTG
+Audio
+
+RESET KEY
+PWR KEY
+HD LVDS
+microSD
+
+J6
+
+FAN
+
+J2
+
+PWR Switch
+
+SW1
+
+BACKL LGHT
+
+J13
+
+ANT 1
+ANT 2
+ANT 3
+SIM Card1
+SIM Card2
+PCIE A
+
+J18
+J39
+J37
+J21
+J22
+J26
+
+J23
+J24
+J4
+J5
+J31
+J1
+
+MIPI CSI1
+LVDSO
+RS232/RS485/
+CAN
+
+J17
+J11
+J34
+
+GigaEtho
+GigaEth1
+USB2.0×2
+USB3.0×2
+HDMI
+DC Jack
+12V Input
+MIPI DSI1
+LVDS1
+
+4
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+J7
+J3
+J29
+
+J15
+J10
+
+领先的嵌入式处理器模组厂商
+
+MYD-JMX95X 开发板外设接口和资源如下图。
+
+图 1-1. MYD-JMX95X 开发板正面标注图
+
+图 1-2. MYD-JMX95X 开发板反面标注图
+
+5
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+1.2. 硬件资源
+米尔电子的 MYD-JMX95X 系列板卡，是基于 NXP 公司的高性能嵌入式应用处理器
+i.MX95 开发的一套开发平台。此开发平台由核心板 MYC-JMX95X 和底板 MYD-SMARC
+两部分组成。下表概述了 MYD-JMX95X 的芯片型号及其主要特征：
+表 1-1. 板卡型号介绍
+芯片型号
+i.MX 9596
+
+处理器核心
+6*Arm Cortex-A5
+1*Arm Cortex-M7
+1*Arm Cortex-M33
+
+核心板
+
+开发板
+
+MYC-JMX9596-32E4D-180-I
+MYC-JMX9596-64E8D-180-I
+
+MYD-JMX9596-32E4D-180-I
+MYD-JMX9596-64E8D-180-I
+
+用户在评估测试过程中会用到一些配件，参见下面的列表。
+表 1-2. 选配模块
+配件
+
+接口方式
+
+LVDS 显示
+
+40pin FPC 接口
+
+MIPI DSI 显示
+
+MIPI 接口
+
+LVDS 双通道显示
+
+HD LVDS 接口
+
+5G 模块
+
+USB 接口
+
+4G 模块
+
+USB 接口
+
+RTC 电池
+
+2Pin JST1.25mm
+间距插头
+
+OV5640 摄像头
+
+MIPI 接口
+
+说明及链接
+型号：MY-LVDS070C
+https://www.myir.cn/product/accessory/my-lvds070c.html
+型号：MY-MIPI101C-V2
+https://www.myir.cn/product/accessory/my-mipi101c-v2.html
+型号：M190ETN01.0
+型号：RM500Q-CN
+型号：EM05-CE
+CR2032 3V
+型号：MY-CAM003M
+https://www.myir.cn/product/accessory/my-cam003m.html
+
+6
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+1.3. 软件资源
+本文基于发布资料目录 02-Images/下烧录镜像 myir-image-burn-myd-jmx95-15x15lpddr5.rootfs.wic 做评估，也可参考《MYD-JMX95X Linux 软件开发指南-V1.0》第 4 章
+节编译新镜像并烧录至开发板镜像进行评估。开发板在出厂时已经烧录了预编译镜像，只
+需要上电即可使用。
+
+1.4. 资源列表
+表 1-3. 评估列表
+序列
+
+功能
+
+1
+
+CPU
+
+2
+
+GPU
+
+说明
+6*Arm Cortex-A5 工业级最大主频为 1.8GHZ
+1*Arm Cortex-M7 工业级最大主频为 800MHZ
+1*Arm Cortex-M33 工业级最大主频为 333MHZ
+ARM Mali-G310 r0p0
+
+3
+
+VPU
+
+解码：H.264、H.265 最高到 4K@60fps；
+MJPEG 最高到 4K@30fps
+编码：H.264、H.265 最高到 4K@60fps；
+MJPEG 最高到 4K@15fps
+
+4
+
+NPU
+
+Neutron NPU
+
+5
+
+Memory
+
+4GB 和 8GB
+
+6
+
+eMMC
+
+大小：32GB
+写速度：137 MB/s
+读速度：296 MB/s
+大小：64GB
+写速度： 159 MB/s
+读速度： 304 MB/s
+
+7
+
+PMIC
+
+freeze、mem 模式
+
+8
+
+EEPROM
+
+4K
+
+9
+
+Watchdog
+
+外部看门狗测试
+
+10
+
+GPIO
+
+通用输入/输出引脚
+
+11
+
+LED
+
+1 个 USER 灯
+
+12
+
+KEY
+
+2 个按键
+Reset Key*1
+User Key*1
+PCIE 接口*1
+
+13
+
+PCIE
+
+接入 SSD 测试
+SSD 写速度：319 MB/s
+SSD 读速度：664 MB/s
+
+7
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+USB2.0 HOST*1
+写速度：11.1MB/s，
+读速度：19.2MB/s。
+14
+
+USB
+
+USB UUU 烧录口*1
+USB HOST 3.0 *2
+写速度：23.4MB/s，
+读速度：138MB/s。
+
+15
+
+USB OTG
+
+USB OTG 接口*1
+支持 HOST 模式和虚拟网口模式
+外置存储设备
+
+16
+
+Micro SD
+
+写速度：31.7 MB/s
+读速度：87.0 MB/s
+
+17
+
+HDMI
+
+支持 4K 30fps HDMI 显示
+
+18
+
+LVDS
+
+支持 LVDS0，LVDS1 显示
+
+19
+
+HD LVDS
+
+支持 LVDS0+LVDS1 双通道大屏显示
+
+20
+
+MIPI DSI
+
+10.1 寸 MIPI 电容触摸屏显示
+
+21
+
+RTC
+
+外部 RTC，需外接 3.3V 电源供电
+
+22
+
+Ethernet
+
+2 个千兆网口
+TCP 测试速率：936Mbits/sec
+UDP 测试速率：1000Mbits/sec
+23
+
+RS485
+
+RS485*1
+
+24
+
+RS232
+
+RS232*1
+
+25
+
+CAN
+
+CAN*2
+最大波特率为 5M
+
+26
+
+SIM
+
+SIM 卡槽*2
+
+27
+
+4G/5G
+
+4G/5G 接口*1
+
+28
+
+WIFI/Bluetooth
+
+29
+
+AUDIO
+
+四段式音频接口*1
+
+30
+
+Camera
+
+摄像头 MIPI 接口*1
+
+31
+
+FAN
+
+风扇控制接口*1
+
+WIFI：STA 模式，AP 模式和 AP+STA 模式
+WIFI 速率：164 Mbits/sec
+
+8
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2. 环境准备
+2.1. 开机前准备
+MYD-JMX95X 开发板可以使用串口进行调试，开发板的 J7 为 Debug 串口，使用
+USB Type-C 数据线连接开发板到 PC 端进行调试。需要准备：
+ 12-2A DC 电源适配器
+ USB Type-C 数据线
+
+2.2. 工具安装
+发布资料 03-Tools/SecureCRT 中有一个安装包 scrt-x64-bsafe.9.6.3.3599.exe（用户
+也可以使用其他串口工具进行调试），下载到 PC 端点击安装即可安装好 9.6.3 版本的
+SecureCRT 工具，如没选择安装路径，工具默认安装在 C 盘，在官网购买许可证后方可
+使用。
+
+9
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2.3. 串口连接
+ 连接电源和串口
+下面将实际操作演示如何连接串口进行调试，在此之前需要使用串口连接 PC 端和开发
+板。直接将 Type-C 数据线插入 J7 和 PC 端即可。
+
+图 2-1. 电源和 Debug 串口连接
+
+ 确认端口
+连接好电源和串口后，可以通过在 PC 端设备管理器中查看对应的串口号，连接调试
+工具时以 PC 端识别的端口号为准。其中 SERIAL-A 为 A 核的调试串口，其中 SERIAL-B
+为 M 核的调试串口。
+
+图 2-2. PC 端识别端口号
+
+2.4. CRT 工具连接
+在 PC 端查看到连接的 A 核端口号为 COM5，M 核的端口号为 COM4，下面在 CRT
+上也需要连接到 A 核 COM5 这串口上才能进行调试。设置好串口参数后，就可以进行连
+接调试。
+表 2-2. 串口参数设置表
+波特率
+115200
+
+数据位
+8bit
+
+校验位
+None
+
+停止位
+1bit
+
+硬件流控
+无流控
+
+10
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+图 2-3. 选择串口连接
+
+图 2-4. 设置串口参数
+
+2.5. 上电启动
+连接好电源和串口，将电源开关 SW1 拨到 ON 上电。串口打印启动，用户名为
+root，无密码。
+......
+NXP i.MX Release Distro 6.12-walnascar myd-jmx95-15x15-lpddr5 ttyLP0
+myd-jmx95-15x15-lpddr5 login: [ 12.067586] Bluetooth: MGMT ver 1.23
+[ 12.085360] NET: Registered PF_ALG protocol family
+root
+root@myd-jmx95-15x15-lpddr5:~#
+
+11
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3. 核心资源
+在 Linux 系统中，提供了 proc 虚拟文件系统来查询各项核心资源的参数如图 3-1 所
+示，以及一些通用工具来评估资源的性能。下面将具体对 CPU，Memory，eMMC 等核心
+资源的参数进行读取与测试。
+
+图 3-1. CPU 资源图
+
+12
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.1. CPU
+MYD-JMX95X 开发板配备 6 个 Arm Cortex-A55 多核复合体、1 个 Arm Cortex-M7 和
+1 个 Arm Cortex-M33，A55 核主频最高可达 1.8GHz。
+1). 查看 CPU 信息命令
+读取系统中的 CPU 的参数信息，则可以通过/proc/cpuinfo 文件得到。
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/cpuinfo
+processor
+: 0
+BogoMIPS
+: 48.00
+Features
+: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimd
+hp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer : 0x41
+CPU architecture: 8
+CPU variant
+: 0x2
+CPU part
+: 0xd05
+CPU revision
+: 0
+processor
+: 1
+BogoMIPS
+: 48.00
+Features
+: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimd
+hp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer : 0x41
+CPU architecture: 8
+CPU variant
+: 0x2
+CPU part
+: 0xd05
+CPU revision
+: 0
+processor
+: 2
+BogoMIPS
+: 48.00
+Features
+: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimd
+hp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer : 0x41
+CPU architecture: 8
+CPU variant
+: 0x2
+CPU part
+: 0xd05
+CPU revision
+: 0
+processor
+: 3
+BogoMIPS
+: 48.00
+Features
+: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimd
+hp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer : 0x41
+CPU architecture: 8
+CPU variant
+: 0x2
+CPU part
+: 0xd05
+CPU revision
+: 0
+13
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+processor
+: 4
+BogoMIPS
+: 48.00
+Features
+: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimd
+hp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer : 0x41
+CPU architecture: 8
+CPU variant
+: 0x2
+CPU part
+: 0xd05
+CPU revision
+: 0
+processor
+: 5
+BogoMIPS
+: 48.00
+Features
+: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimd
+hp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer : 0x41
+CPU architecture: 8
+CPU variant
+: 0x2
+CPU part
+: 0xd05
+CPU revision
+: 0
+ processor：系统中逻辑处理核的编号，对于多核处理器则可以是物理核、或者使
+用超线程技术虚拟的逻辑核。
+ BogoMIPS：在系统内核启动时粗略测算的 CPU 每秒运行百万条指令数。
+2). 查看 CPU 使用率
+linux 通用命令 top 查看 cpu 使用率。
+root@myd-jmx95-15x15-lpddr5:~# top
+top - 01:51:55 up 56 min, 2 users, load average: 0.00, 0.00, 0.00
+Tasks: 190 total, 1 running, 189 sleep, 0 d-sleep, 0 stopped, 0 zombie
+%Cpu(s): 0.0 us, 2.7 sy, 0.0 ni, 97.3 id, 0.0 wa, 0.0 hi, 0.0 si, 0.0 st
+MiB Mem :
+3646.0 total, 3157.6 free,
+429.2 used,
+174.6 buff/cache
+MiB Swap:
+0.0 total,
+0.0 free,
+0.0 used. 3216.8 avail Mem
+PID USER
+PR NI
+VIRT
+RES
+SHR S %CPU %MEM
+TIM
+E+ COMMAND
+2300 root
+20
+0
+7608
+4576 2452 R 16.2
+0.1 0:00.05 top
+1 root
+20 0 20800 12380
+8440 S
+0.0 0.3 0:05.10 system
+d
+2 root
+20 0
+0
+0
+0 S
+0.0 0.0 0:00.02 kthreadd
+3 root
+20 0
+0
+0
+0 S
+0.0 0.0 0:00.00 pool_wo
+rkqueue_release
+4 root
+0 -20
+0
+0
+0 I
+0.0
+0.0 0:00.00 kworker/R
+-kvfree_rcu_reclaim
+5 root
+0 -20
+0
+0
+0 I
+0.0
+0.0 0:00.00 kworker/R
+-rcu_gp
+6 root
+0 -20
+0
+0
+0 I
+0.0
+0.0 0:00.00 kworker/R
+-sync_wq
+14
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+7 root
+0 -20
+0
+-slub_flushwq
+12 root
+0 -20
+0
+-mm_percpu_wq
+13 root
+20 0
+0
+_kthread
+14 root
+20 0
+0
+_rude_kthread
+15 root
+20 0
+0
+_trace_kthread
+16 root
+20 0
+0
+/0
+17 root
+20 0
+0
+mpt
+18 root
+20 0
+0
+_par_gp_kthread_worker/0
+19 root
+20 0
+0
+_gp_kthread_worker
+20 root
+rt
+0
+0
+0
+21 root
+20 0
+0
+22 root
+20 0
+0
+23 root
+rt
+0
+0
+1
+24 root
+20 0
+0
+/1
+26 root
+0 -20
+0
+0H-kblockd
+27 root
+20 0
+0
+28 root
+rt
+0
+0
+2
+29 root
+20 0
+0
+/2
+32 root
+20 0
+0
+33 root
+rt
+0
+0
+3
+34 root
+20 0
+0
+/3
+37 root
+20 0
+0
+38 root
+rt
+0
+0
+4
+39 root
+20 0
+0
+/4
+ us (用户态)：用户程序占用
+
+软件评估指南
+
+0
+
+0 I
+
+0.0
+
+0.0
+
+0:00.00 kworker/R
+
+0
+
+0 I
+
+0.0
+
+0.0
+
+0:00.00 kworker/R
+
+0
+
+0 I
+
+0.0
+
+0.0
+
+0:00.00 rcu_tasks
+
+0
+
+0 I
+
+0.0
+
+0.0
+
+0:00.00 rcu_tasks
+
+0
+
+0 I
+
+0.0
+
+0.0
+
+0:00.00 rcu_tasks
+
+0
+
+0 S
+
+0
+
+0 I
+
+0
+
+0 S
+
+0.0
+
+0.0
+
+0:00.00 rcu_exp
+
+0
+
+0 S
+
+0.0
+
+0.0
+
+0:00.00 rcu_exp
+
+0.0
+0.0
+
+0.0
+0.0
+
+0:08.23 rcu_pree
+
+0
+
+0 S
+
+0.0
+
+0
+0
+0
+
+0 S
+0 S
+0 S
+
+0.0 0.0 0:00.00 cpuhp/0
+0.0 0.0 0:00.00 cpuhp/1
+0.0 0.0
+0:00.00 migration/
+
+0
+
+0 S
+
+0
+
+0 I
+
+0
+0
+
+0 S
+0 S
+
+0
+
+0 S
+
+0
+0
+
+0 S
+0 S
+
+0
+
+0 S
+
+0
+0
+
+0 S
+0 S
+
+0
+
+0 S
+
+0.0
+0.0
+
+0.0
+
+0:00.01 ksoftirqd
+
+0.0
+0.0
+
+0.0
+
+0.0
+
+0.0
+
+0.0
+
+0.0
+
+0.0
+
+15
+Mail: sales.cn@myir.cn
+
+0:00.01 ksoftirqd
+
+0:00.01 ksoftirqd
+
+0.0 0.0 0:00.00 cpuhp/4
+0.0 0.0
+0:00.00 migration/
+
+ id (空闲)：CPU 几乎空闲
+
+Web: www.myir.cn
+
+0:00.00 kworker/1:
+
+0.0 0.0 0:00.00 cpuhp/3
+0.0 0.0
+0:00.00 migration/
+
+ ni (nice)：优先级调整进程
+
+MYIR Electronics Limited
+
+0:00.01 ksoftirqd
+
+0.0 0.0 0:00.00 cpuhp/2
+0.0 0.0
+0:00.00 migration/
+
+ sy (系统态)：内核占用
+
+深圳市米尔电子有限公司
+
+0:00.00 migration/
+
+Tel: 0755-25622735
+
+0:00.01 ksoftirqd
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ wa (I/O 等待)：无磁盘 I/O 等待
+ hi (硬件中断)：无硬件中断
+ si (软件中断)：无软件中断
+3). 获取 CPU 温度信息
+CPU 内置温度传感器作为 CPU 温度采集，可以很方便的获取 CPU 内部温度。
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/class/thermal/thermal_zone0/temp
+63590
+上面显示数字为千分之一度，除以 1000 就是当前温度值，单位为摄氏度。
+4). CPU 压力测试
+root@myd-jmx95-15x15-lpddr5:~# echo "scale=5000; 4*a(1)" | bc -l -q &
+[1] 2701
+上述命令将在后台计算的 PI，并精确到小数点后 5000 位。计算过程需要一段时间，
+此时，可以通过 top 命令检查 CPU 利用率的变化，如下所示：
+
+图 3-2. 系统当前状态
+
+约 3 分钟后，PI 结果被计算出来。在此期间 CPU 单核使用率达满载，没有发生异
+常，说明 CPU 压力测试通过。还可以继续增加精确值，可进一步提高测试压力。
+root@myd-jmx95-15x15-lpddr5:~# 3.14159265358979323846264338327950288419716
+9399375105820974944592307\
+.......
+73774418426312986080998886874132604720
+[1]+ Done
+
+echo "scale=5000; 4*a(1)" | bc -l -q
+16
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.2. GPU
+MYD-JMX95X 开发板搭载 NXP i.MX95 处理器，集成 ARM Mali-G310 GPU，支持
+OpenGL ES 3.2、Vulkan 等图形接口，可满足图形用户界面、2D/3D 图形渲染及多媒体
+显示等应用需求。开发板默认集成 GPU 驱动及相关图形库，可在 Wayland 图形环境下
+运行 OpenGL ES 和 Vulkan 图形应用。
+为了验证 GPU 驱动工作状态并评估图形渲染性能，可使用 glmark2-es2-drm 和
+vkmark 两种图形性能测试工具，分别对 OpenGL ES 和 Vulkan 图形接口进行性能测
+试。两种测试工具均通过多个典型图形渲染场景对 GPU 性能进行评估，最终输出综合性
+能得分（Score），在相同测试环境下，得分越高表示 GPU 图形渲染性能越好。
+使用 1920x1080 分辨率的 HDMI 显示屏为例测试。
+1). OpenGL ES 性能测试
+glmark2 是 Linux 平台常用的 OpenGL ES 图形性能测试工具，通过纹理、着色
+器、阴影、缓冲区、地形、折射等多个图形场景对 GPU 进行综合性能测试，并输出最终
+综合性能得分。
+执行以下命令开始测试：
+glmark2-es2-wayland
+测试过程中会输出 GPU 信息，包括 GPU 型号、OpenGL ES 版本、显示分辨率以
+及各测试场景的帧率（FPS），最后输出综合性能得分，例如：
+root@myd-jmx95-15x15-lpddr5:~# glmark2-es2-wayland
+=======================================================
+glmark2 2023.01
+=======================================================
+OpenGL Information
+GL_VENDOR:
+ARM
+GL_RENDERER:
+Mali-G310
+GL_VERSION:
+OpenGL ES 3.2 r54p1-11eac0.1fd73cb.9509a26e77e9099dbf
+764d282a0ab8f6
+Surface Config: buf=32 r=8 g=8 b=8 a=8 depth=24 stencil=0 samples=0
+Surface Size:
+800x600 windowed
+=======================================================
+[build] use-vbo=false:[ 40.750842] kauditd_printk_skb: 21 callbacks suppressed
+[ 40.750861] audit: type=1334 audit(1783308028.796:26): prog-id=22 op=UNLOAD
+FPS: 62 FrameTime: 16.194 ms
+[build] use-vbo=true: FPS: 72 FrameTime: 14.052 ms
+[texture] texture-filter=nearest: FPS: 66 FrameTime: 15.274 ms
+[texture] texture-filter=linear: FPS: 64 FrameTime: 15.738 ms
+[texture] texture-filter=mipmap: FPS: 65 FrameTime: 15.566 ms
+[shading] shading=gouraud: FPS: 73 FrameTime: 13.803 ms
+[shading] shading=blinn-phong-inf: FPS: 72 FrameTime: 13.951 ms
+[shading] shading=phong: FPS: 70 FrameTime: 14.305 ms
+[shading] shading=cel: FPS: 66 FrameTime: 15.165 ms
+17
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[bump] bump-render=high-poly: FPS: 67 FrameTime: 15.140 ms
+[bump] bump-render=normals: FPS: 64 FrameTime: 15.736 ms
+[bump] bump-render=height: FPS: 66 FrameTime: 15.189 ms
+[effect2d] kernel=0,1,0;1,-4,1;0,1,0;: FPS: 75 FrameTime: 13.431 ms
+[effect2d] kernel=1,1,1,1,1;1,1,1,1,1;1,1,1,1,1;: FPS: 69 FrameTime: 14.599 ms
+[pulsar] light=false:quads=5:texture=false: FPS: 63 FrameTime: 15.892 ms
+[desktop] blur-radius=5:effect=blur:passes=1:separable=true:windows=4: FPS: 61 Fra
+meTime: 16.634 ms
+[desktop] effect=shadow:windows=4: FPS: 61 FrameTime: 16.474 ms
+[buffer] columns=200:interleave=false:update-dispersion=0.9:update-fraction=0.5:update
+-method=map: FPS: 61 FrameTime: 16.662 ms
+[buffer] columns=200:interleave=false:update-dispersion=0.9:update-fraction=0.5:update
+-method=subdata: FPS: 61 FrameTime: 16.663 ms
+[buffer] columns=200:interleave=true:update-dispersion=0.9:update-fraction=0.5:updatemethod=map: FPS: 61 FrameTime: 16.632 ms
+[ideas] speed=duration: FPS: 61 FrameTime: 16.529 ms
+[jellyfish] <default>: FPS: 61 FrameTime: 16.548 ms
+[terrain] <default>: FPS: 60 FrameTime: 16.696 ms
+[shadow] <default>: FPS: 61 FrameTime: 16.549 ms
+[refract] <default>: FPS: 61 FrameTime: 16.594 ms
+[conditionals] fragment-steps=0:vertex-steps=0: FPS: 70 FrameTime: 14.396 ms
+[conditionals] fragment-steps=5:vertex-steps=0: FPS: 68 FrameTime: 14.800 ms
+[conditionals] fragment-steps=0:vertex-steps=5: FPS: 68 FrameTime: 14.836 ms
+[function] fragment-complexity=low:fragment-steps=5: FPS: 71 FrameTime: 14.222 m
+s
+[function] fragment-complexity=medium:fragment-steps=5: FPS: 63 FrameTime: 15.90
+7 ms
+[loop] fragment-loop=false:fragment-steps=5:vertex-steps=5: FPS: 68 FrameTime: 14.
+866 ms
+[loop] fragment-steps=5:fragment-uniform=false:vertex-steps=5: FPS: 66 FrameTime:
+15.314 ms
+[loop] fragment-steps=5:fragment-uniform=true:vertex-steps=5: FPS: 67 FrameTime: 1
+5.044 ms
+=======================================================
+glmark2 Score: 64
+=======================================================
+从测试结果可以看出，开发板正确识别了 Mali-G310 GPU，并成功完成全部
+OpenGL ES 图形场景测试，最终获得 64 分 的综合评分，说明 GPU 的 OpenGL ES
+图形加速功能工作正常。
+2). Vulkan 性能测试
+vkmark 是基于 Vulkan 图形接口的性能测试工具，通过顶点处理、纹理映射、着色
+器、二维图像处理、桌面渲染及立方体渲染等多个场景，对 GPU 在 Vulkan 图形接口下
+的渲染性能进行综合评估，并输出最终综合性能得分。
+执行以下命令开始测试：
+vkmark
+18
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+测试过程中会输出 GPU 信息，包括 GPU 型号、驱动版本以及各测试场景的帧率
+（FPS），最后输出综合性能得分，例如：
+root@myd-jmx95-15x15-lpddr5:~# killall weston
+root@myd-jmx95-15x15-lpddr5:~# vkmark
+[ 478.760100] audit: type=1006 audit(1783048505.612:27): pid=974 uid=0 old-auid=
+4294967295 auid=0 tty=tty7 old-ses=4294967295 ses=4 res=1
+[ 478.772522] audit: type=1300 audit(1783048505.612:27): arch=c00000b7 syscall=
+64 success=yes exit=1 a0=8 a1=fffff3482ca0 a2=1 a3=0 items=0 ppid=1 pid=974 a
+uid=0 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=tty7 ses=4 com
+m="(ch-clone)" exe="/usr/lib/systemd/systemd-executor" key=(null)
+[ 478.799006] audit: type=1327 audit(1783048505.612:27): proctitle="(ch-clone)"
+[ 479.119991] audit: type=1006 audit(1783048505.972:28): pid=992 uid=0 old-auid=
+4294967295 auid=0 tty=tty7 old-ses=4294967295 ses=5 res=1
+[ 479.132361] audit: type=1300 audit(1783048505.972:28): arch=c00000b7 syscall=
+64 success=yes exit=1 a0=8 a1=ffffe8d35840 a2=1 a3=0 items=0 ppid=1 pid=992 a
+uid=0 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=tty7 ses=5 com
+m="(weston)" exe="/usr/lib/systemd/systemd-executor" key=(null)
+[ 479.158711] audit: type=1327 audit(1783048505.972:28): proctitle="(weston)"
+[ 479.889515] myir-lt9611 1-0039: edid raw[0..7]: 00 ff ff ff ff ff ff 00
+=======================================================
+vkmark 2017.08
+=======================================================
+Vendor ID:
+0x13B5
+Device ID:
+0xAC740000
+Device Name:
+Mali-G310
+Driver Version: 1685413999
+Device UUID:
+5140eecbca0846142d802f7cb8b73b60
+=======================================================
+[vertex] device-local=true: FPS: 419 FrameTime: 2.387 ms
+[vertex] device-local=false: FPS: 86 FrameTime: 11.628 ms
+[texture] anisotropy=0: FPS: 85 FrameTime: 11.765 ms
+[texture] anisotropy=16: FPS: 86 FrameTime: 11.628 ms
+[shading] shading=gouraud: FPS: 81 FrameTime: 12.346 ms
+[shading] shading=blinn-phong-inf: FPS: 87 FrameTime: 11.494 ms
+[shading] shading=phong: FPS: 90 FrameTime: 11.111 ms
+[shading] shading=cel: FPS: 84 FrameTime: 11.905 ms
+[effect2d] kernel=edge: FPS: 85 FrameTime: 11.765 ms
+[effect2d] kernel=blur: FPS: 101 FrameTime: 9.901 ms
+[desktop] <default>: FPS: 81 FrameTime: 12.346 ms
+[cube] <default>: FPS: 81 FrameTime: 12.346 ms
+[clear] <default>: FPS: 73 FrameTime: 13.699 ms
+=======================================================
+vkmark Score: 110
+=======================================================
+由测试结果可以看出，开发板正确识别到 ARM Mali-G310 GPU，能够正常运行
+Vulkan 图形渲染程序，最终综合性能得分为 110，表明 Vulkan 图形驱动及 GPU 渲染
+功能工作正常。
+19
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.3. VPU
+开发板集成了 VPU（Video Processing Unit，视频处理单元），用于实现视频的硬件
+编码与硬件解码功能。相比软件编解码方式，VPU 能够利用专用硬件完成视频处理任
+务，大幅降低 CPU 占用率，提高视频处理效率，并降低系统功耗。
+开发板提供了基于 Linux V4L2（Video4Linux2）框架的视频编解码驱动，并通过
+GStreamer 多媒体框架提供统一的调用接口，用户无需直接操作底层驱动，即可完成视频
+编码、解码及播放等功能。
+下面介绍 VPU 的 H.264 硬件编码与解码功能
+1). H.264 硬件编码
+下面命令调用 VPU H.264 硬件编码器，将 GStreamer 产生的测试视频编码为
+H.264 裸码流。
+root@myd-jmx95-15x15-lpddr5:/tmp# gst-launch-1.0 videotestsrc num-buffers=300 ! 'video/x-raw,format=NV12,width=1280,height=720,framerate=30/1' ! v4l2h264enc ! filesink location=/tmp/output.h264
+Setting pipeline to PAUSED ...
+====== V4L2ENC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Pipeline is PREROLLING ...
+Redistribute latency...
+Pipeline is PREROLLED ...
+Setting pipeline to PLAYING ...
+Redistribute latency...
+New clock: GstSystemClock
+Got EOS from element "pipeline0".
+Execution ended after 0:00:03.374226051
+Setting pipeline to NULL ...
+Freeing pipeline ...
+root@myd-jmx95-15x15-lpddr5:/tmp# gst-play-1.0 /tmp/output.h264
+Press 'k' to see a list of keyboard shortcuts.
+Now playing /tmp/output.h264
+Redistribute latency...
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Redistribute latency...
+Redistribute latency...
+0:00:09.9 / 0:00:09.9
+Reached end of play list.
+Total showed frames (301), playing for (0:00:10.001741774), fps (30.095).
+命令执行流程如下：
+ videotestsrc 生成测试视频；
+ 设置输入视频格式为 NV12、分辨率为 1280×720、帧率为 30 fps；
+20
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ v4l2h264enc 调用 VPU 完成 H.264 硬件编码；
+ filesink 将编码后的码流保存为 /tmp/output.h264。
+执行完成后将在 /tmp 目录生成 H.264 视频文件。
+2). 验证文件
+下面使用 GStreamer 自带的 gst-discoverer-1.0 命令来验证 /tmp/output.h264 是
+H.264 裸码流。
+root@myd-jmx95-15x15-lpddr5:~# gst-discoverer-1.0 /tmp/output.h264
+Analyzing file:///tmp/output.h264
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Done discovering file:///tmp/output.h264
+Properties:
+Duration: 0:00:09.476996816
+Seekable: yes
+Live: no
+video #0: H.264 (Baseline Profile)
+Stream ID: 2968216d73d4d009053290d6d47e4d0c190f59abb4cf33dc73f5fd6f7551
+e127
+Width: 1280
+Height: 720
+Depth: 0
+Frame rate: 30/1
+Pixel aspect ratio: 1/1
+Interlaced: false
+Bitrate: 0
+Max bitrate: 0
+3). 播放 H.264 视频
+生成的 H.264 视频可以直接使用 GStreamer 播放。
+root@myd-jmx95-15x15-lpddr5:/tmp# gst-play-1.0 /tmp/output.h264
+Press 'k' to see a list of keyboard shortcuts.
+Now playing /tmp/output.h264
+Redistribute latency...
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Redistribute latency...
+Redistribute latency...
+0:00:09.9 / 0:00:09.9
+Reached end of play list.
+Total showed frames (301), playing for (0:00:10.001741774), fps (30.095).
+播放过程中，GStreamer 会自动调用 v4l2h264dec 完成硬件解码，并将视频输出到
+显示设备。
+21
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+根据实际测试结果，系统正常调用 VPU 解码器，共播放 301 帧，播放帧率约为 30
+fps，说明 H.264 硬件解码功能工作正常。
+4). H.264 硬件解码
+下面命令调用 VPU H.264 硬件解码器，将编码后的 H.264 视频解码为 NV12 原始
+图像数据。
+root@myd-jmx95-15x15-lpddr5:/tmp# gst-launch-1.0 filesrc location=/tmp/output.h264 !h264parse ! v4l2h264dec ! 'video/x-raw,format=NV12' ! filesink location=/tmp/decoded.yuv
+Setting pipeline to PAUSED ...
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Pipeline is PREROLLING ...
+Redistribute latency...
+Redistribute latency...
+Pipeline is PREROLLED ...
+Setting pipeline to PLAYING ...
+Redistribute latency...
+New clock: GstSystemClock
+Got EOS from element "pipeline0".
+Execution ended after 0:00:11.307900224
+Setting pipeline to NULL ...
+Freeing pipeline ...
+命令执行流程如下：
+ filesrc 读取 H.264 视频文件；
+ h264parse 对 H.264 码流进行解析；
+ v4l2h264dec 调用 VPU 完成 H.264 硬件解码；
+ 解码后的 NV12 图像数据保存为 /tmp/decoded.yuv。
+需要注意的是，该命令仅完成视频解码，并不会显示图像，而是将原始图像数据保存
+到文件中。
+5). 显示解码后的 NV12 数据
+由于 decoded.yuv 为裸数据，不包含分辨率、帧率及像素格式等信息，因此不能直
+接使用 gst-play-1.0 播放。
+需要通过 videoparse 指定图像参数后才能正常显示。
+root@myd-jmx95-15x15-lpddr5:/tmp# gst-launch-1.0 filesrc location=/tmp/decoded.yuv ! videoparse width=1280 height=720 format=nv12 framerate=30/1 ! autovideosink
+Setting pipeline to PAUSED ...
+Pipeline is PREROLLING ...
+Pipeline is PREROLLED ...
+Setting pipeline to PLAYING ...
+Redistribute latency...
+22
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+New clock: GstSystemClock
+Got EOS from element "pipeline0".
+Execution ended after 0:00:10.000896496
+Setting pipeline to NULL ...
+Total showed frames (301), playing for (0:00:10.000956789), fps (30.097).
+Freeing pipeline ...
+其中，videoparse 用于指定图像宽度、高度、像素格式及帧率，autovideosink 负责
+将图像输出到显示设备。
+
+23
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.4. Memory
+MYD-JMX95X 开发板 DDR 内存大小有 4G 和 8G 两种大小。下面以 DDR 内存大小
+为 4GB 为例进行测试。
+1). 查看内存信息
+读取系统中的内存的参数信息，则可以通过/proc/meminfo 文件得到。
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/meminfo
+MemTotal:
+3733484 kB
+MemFree:
+3232124 kB
+MemAvailable:
+3293140 kB
+Buffers:
+13204 kB
+Cached:
+148176 kB
+SwapCached:
+0 kB
+Active:
+33980 kB
+Inactive:
+180248 kB
+Active(anon):
+2712 kB
+Inactive(anon):
+69040 kB
+Active(file):
+31268 kB
+Inactive(file):
+111208 kB
+Unevictable:
+0 kB
+Mlocked:
+0 kB
+SwapTotal:
+0 kB
+SwapFree:
+0 kB
+Dirty:
+4 kB
+Writeback:
+0 kB
+AnonPages:
+52868 kB
+Mapped:
+77856 kB
+Shmem:
+19012 kB
+KReclaimable:
+18072 kB
+Slab:
+53192 kB
+SReclaimable:
+18072 kB
+SUnreclaim:
+35120 kB
+KernelStack:
+3520 kB
+PageTables:
+3156 kB
+SecPageTables:
+512 kB
+NFS_Unstable:
+0 kB
+Bounce:
+0 kB
+WritebackTmp:
+0 kB
+CommitLimit:
+1866740 kB
+Committed_AS:
+343272 kB
+VmallocTotal: 135288315904 kB
+VmallocUsed:
+14712 kB
+VmallocChunk:
+0 kB
+Percpu:
+1992 kB
+HardwareCorrupted:
+0 kB
+AnonHugePages:
+0 kB
+24
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ShmemHugePages:
+0 kB
+ShmemPmdMapped:
+0 kB
+FileHugePages:
+0 kB
+FilePmdMapped:
+0 kB
+CmaTotal:
+983040 kB
+CmaFree:
+912908 kB
+HugePages_Total:
+0
+HugePages_Free:
+0
+HugePages_Rsvd:
+0
+HugePages_Surp:
+0
+Hugepagesize:
+2048 kB
+ MemTotal：所有可用的 RAM 大小，物理内存减去预留位和内核使用。
+ MemFree：LowFree+HighFree。
+ Buffers：用来给块设备做缓存的大小。
+ Cached：文件的缓冲区大小。
+ SwapCached：已经被交换出来的内存。与 I/O 相关。
+ Active：经常（最近）被使用的内存。
+ Inactive：最近不常使用的内存。
+2).获取内存使用率
+可使用 free 命令来读取内存的使用情况，-m 参数代表单位为 MByte。
+root@myd-jmx95-15x15-lpddr5:~# free -h
+total
+used
+free
+Mem:
+3.6Gi
+429Mi
+3.1Gi
+Swap:
+0B
+0B
+0B
+ total：内存总量
+
+shared
+18Mi
+
+buff/cache
+175Mi
+
+available
+3.1Gi
+
+ used：被使用的内存量
+ free：可使用的内存量
+3).内存压力测试
+通过给定测试内存的大小和次数，可以对系统现有的内存进行压力上的测试。可使用
+系统工具 memtester 进行测试，如指定内存大小 3000MB，测试次数为 1，测试命令为
+“memtester 3000M 1"。
+root@myd-jmx95-15x15-lpddr5:~# memtester 3000M 1
+memtester version 4.7.1 (64-bit)
+Copyright (C) 2001-2024 Charles Cazabon.
+Licensed under the GNU General Public License version 2 (only).
+pagesize is 4096
+pagesizemask is 0xfffffffffffff000
+want 3000MB (3145728000 bytes)
+got 3000MB (3145728000 bytes), trying mlock ...locked.
+Loop 1/1:
+25
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+Stuck Address
+: ok
+Random Value
+: ok
+Compare XOR
+: ok
+Compare SUB
+: ok
+Compare MUL
+: ok
+Compare DIV
+: ok
+Compare OR
+: ok
+Compare AND
+: ok
+Sequential Increment: ok
+Solid Bits
+: ok
+Block Sequential
+: ok
+Checkerboard
+: ok
+Bit Spread
+: ok
+Bit Flip
+: ok
+Walking Ones
+: ok
+Walking Zeroes
+: ok
+Done.
+
+26
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.5. eMMC
+本节主要介绍 eMMC 的测试，适用于配置有 eMMC 存储器的开发板。eMMC
+（Embedded MultiMedia Card）是一种将 NAND Flash 存储器与存储控制器集成于单一封
+装内的嵌入式存储器件。相比原始 NAND Flash，eMMC 内部集成了坏块管理、磨损均
+衡、ECC 纠错、垃圾回收等功能，可自动完成 Flash 管理，降低系统开发难度。eMMC
+采用标准 MMC 接口，具有容量大、读写性能高、功耗低、可靠性好等特点，同时支持高
+速传输模式，能够为嵌入式系统提供稳定、高效的数据存储能力。
+MYD-JMX95X 开发板 eMMC 大小有 32G 和 64G 两种大小。下面以 eMMC 大小为
+32GB 为例进行测试。
+1). 查看 eMMC 容量
+开发板的 eMMC 分区为/dev/mmcblk0*，通过 fdisk -l 命令可以查询到 eMMC 分区信
+息及容量。
+root@myd-jmx95-15x15-lpddr5:~# fdisk -l /dev/mmcblk0*
+Disk /dev/mmcblk0: 29.12 GiB, 31268536320 bytes, 61071360 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0x77ad5ab7
+Device
+Boot Start
+End Sectors Size Id Type
+/dev/mmcblk0p1
+20480 430079 409600 200M c W95 FAT32 (LBA)
+/dev/mmcblk0p2
+430080 61071359 60641280 28.9G 83 Linux
+Disk /dev/mmcblk0boot0: 4 MiB, 4194304 bytes, 8192 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disk /dev/mmcblk0boot1: 4 MiB, 4194304 bytes, 8192 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disk /dev/mmcblk0p1: 200 MiB, 209715200 bytes, 409600 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0x00000000
+27
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+Disk /dev/mmcblk0p2: 28.92 GiB, 31048335360 bytes, 60641280 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+fdisk: cannot open /dev/mmcblk0rpmb: Illegal seek
+
+28
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2). 查看 eMMC 分区信息
+Linux 系统中查看磁盘分区信息。
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/partitions
+major minor #blocks name
+179
+0 30535680 mmcblk0
+179
+1
+204800 mmcblk0p1
+179
+2 30320640 mmcblk0p2
+179
+32
+4096 mmcblk0boot0
+179
+64
+4096 mmcblk0boot1
+ /dev/mmcblk0：整个 eMMC 设备（主设备）
+ /dev/mmcblk0p1：Boot 分区（存放内核、设备树、boot.scr）
+ /dev/mmcblk0p2：Rootfs 分区（根文件系统）
+ /dev/mmcblk0boot0：原始二进制
+
+U-Boot 分区 1（引导加载程序）
+
+ /dev/mmcblk0boot1：原始二进制
+
+U-Boot 分区 2（引导加载程序备份）
+
+29
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3). eMMC 的性能测试
+性能测试主要测试 eMMC 在 linux 系统下对文件的读写速度，以下将介绍使用 time
+dd 命令进行的读写性能测试。
+ 写文件测试
+root@myd-jmx95-15x15-lpddr5:~# time dd if=/dev/zero of=test_file bs=10M count=10conv=fsync
+10+0 records in
+10+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.763822 s, 137 MB/s
+real
+user
+sys
+
+0m0.775s
+0m0.006s
+0m0.329s
+
+使用 dd 命令写文件时，需要加 conv=fsync 参数，表示当 dd 写 N 次结束之后，会
+flush cache 同步到磁盘。因为对磁盘的写一般是先写到缓存还没有写到磁盘就返回了。这
+里测试出写磁盘速度为 137 MB/s。
+ 读文件测试
+在嵌入式系统中，经常需要测试系统文件读写性能，读文件时忽略 cache 的影响。这
+时可以指定参数 iflag=direct，nonblock。
+root@myd-jmx95-15x15-lpddr5:~# time dd if=test_file of=/dev/null bs=10M count=10 iflag=direct,nonblock
+10+0 records in
+10+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.354489 s, 296 MB/s
+real
+user
+sys
+
+0m0.367s
+0m0.000s
+0m0.095s
+可知，从磁盘直接读取读速度为 296 MB/s。
+
+30
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4). eMMC 的寿命查看
+eMMC 使用寿命是指嵌入式多媒体卡（eMMC）存储设备在正常使用条件下可靠运行
+的时间期限或总量。eMMC 使用寿命通常受到多种因素的影响，包括但不限于：使用频
+率，写入/读取数量，环境温度，闪存类型。一旦 eMMC 存储器接近寿命末期，可能会出
+现数据丢失或设备性能下降的问题，因此在管理和备份数据时需要考虑存储器的寿命。
+eMMC 使用寿命是指存储设备在一定条件下能够可靠运行的时间或数据写入/读取总量，
+它是在设备设计和使用过程中需要关注和管理的重要因素之一。
+ 查看 eMMC 寿命
+通过以下测试命令查看 eMMC 的大约剩余寿命：
+root@myd-jmx95-15x15-lpddr5:~# mmc extcsd read /dev/mmcblk0 | grep Life
+eMMC Life Time Estimation A [EXT_CSD_DEVICE_LIFE_TIME_EST_TYP_A]: 0x01
+eMMC Life Time Estimation B [EXT_CSD_DEVICE_LIFE_TIME_EST_TYP_B]: 0x01
+其中关于这些参数的解释：
+TYPE A 对应的是普通擦写场景(比如日常文件存取)
+TYPE B 对应的是高密度擦写场景(比如视频监控持续写入)
+以上参数的值均以 10%的步长参考，例如：0x02 表示使用了 10%-20%的设备寿命,
+米尔开发板的 eMMc 一般都是 MLC 类型。
+ 寿命估计类型 B 参数值的标准
+标准值如下表 3-1 所示：
+表 3-1. 设计寿命估计类型 B 标准
+Value
+0x00
+0x01
+0x02
+0x03
+0x04
+0x05
+0x06
+0x07
+0x08
+0x09
+0x0A
+0x0B
+Others
+
+Description
+Not defined
+0%-10% device life time used
+10%-20% device life time used
+20%-30% device life time used
+30%-40% device life time used
+40%-50% device life time used
+50%-60% device life time used
+60%-70% device life time used
+70%-80% device life time used
+80%-90% device life time used
+90%-100% device life time used
+Exceeded its maximum estimated device life time
+Reserved
+
+5). eMMC 写入优化
+参考 01-Docs（ZH）/common 下面的《嵌入式系统中 e.MMC 寿命评估及使用注意事
+项》文档。
+
+31
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.6. PMIC
+测试常用启动模式下电源管理功能，包括但不限于 mem, freeze 等模式。开机进入系
+统，通过往/sys/power/state 文件节点分别写入 "freeze", "mem"，观察系统是否能进入相
+应状态，每种状态下是否可以通过唤醒源唤醒。可以通过按键唤醒等。
+1). 查看电源的管理模式
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/power/state
+freeze mem
+2). 设置唤醒源
+MYD-JMX95X 支持按键唤醒和串口唤醒两种方式，如果需要使用使用串口唤醒则需
+要设置唤醒源。
+测试休眠唤醒需要先设置唤醒源，设置 Debug 串口(J7)为唤醒源：
+root@myd-jmx95-15x15-lpddr5:~# echo enabled > /sys/devices/platform/soc/44000000.bus/44380000.serial/44380000.serial:0/44380000.serial:0.0/tty/ttyLP0/power/wakeup
+3). freeze 模式
+在用户空间向/sys/power/state 写入 freeze 即进入相应的电源管理模式，输入休眠命
+令后开发板休眠，将运行状态数据存到内存,并关闭外设,进入等待模式,唤醒较慢，心跳灯
+停止闪烁。
+ 使用 USER 按键唤醒
+将 state 设置为 freeze 模式后，按下 USER 按键（S3）后即可唤醒。
+root@myd-jmx95-15x15-lpddr5:~# echo freeze > /sys/power/state
+[12100.206235] PM: suspend entry (s2idle)
+[12100.213333] Filesystems sync: 0.003 seconds
+[12100.219441] Freezing user space processes
+[12100.225192] Freezing user space processes completed (elapsed 0.001 seconds)
+[12100.232216] OOM killer disabled.
+[12100.235458] Freezing remaining freezable tasks
+[12100.403082] Freezing remaining freezable tasks completed (elapsed 0.163 secon
+ds)
+[12100.410551] printk: Suspending console(s) (use no_console_suspend to debug)
+[12100.730749] Enter into es8389_suspend()
+[12100.750026] tpm_tis_spi spi0.0: Ignoring error -5 while suspending
+[12101.011564] fsl-se secure-enclave-0: Successfully unregistered ele-trng
+[12101.012169] PM: suspend devices took 0.588 seconds
+[12101.095809] ptp_netc 0001:00:18.0: enabling device (0000 -> 0002)
+[12102.365868] imx6q-pcie 4c300000.pcie: Phy link never came up
+[12102.368050] fsl-se secure-enclave-0: Successfully registered ele-trng
+[12102.369399] fsl_enetc4 0001:00:00.0: enabling device (0000 -> 0002)
+[12102.369955] fsl_enetc4 0001:00:00.0 eth0: configuring for phy/rgmii-id link mode
+[12102.372319] xhci-hcd xhci-hcd.1.auto: xHC error in resume, USBSTS 0x401, Rei
+nit
+32
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+[12102.372334]
+[12102.372339]
+[12102.377358]
+[12102.414799]
+[12102.416315]
+[12102.416816]
+[12102.634125]
+[12102.769955]
+[12103.245875]
+[12103.336750]
+[12103.455352]
+[12103.458497]
+[12103.463998]
+[12103.472944]
+
+软件评估指南
+
+usb usb1: root hub lost power or was reset
+usb usb2: root hub lost power or was reset
+usb usb3: root hub lost power or was reset
+Enter into es8389_resume()
+fsl_enetc4 0001:00:08.0: enabling device (0000 -> 0002)
+fsl_enetc4 0001:00:08.0 eth1: configuring for phy/rgmii-id link mode
+usb 2-1: reset SuperSpeed USB device number 2 using xhci-hcd
+usb 1-1: reset high-speed USB device number 2 using xhci-hcd
+usb 1-1.5: reset high-speed USB device number 3 using xhci-hcd
+PM: resume devices took 0.968 seconds
+OOM killer enabled.
+Restarting tasks ... done.
+random: crng reseeded on system resumption
+PM: suspend exit
+
+ 串口唤醒
+键盘随意输入字符（如 q）即能成功唤醒系统，如下：
+root@myd-jmx95-15x15-lpddr5:~# echo freeze > /sys/power/state
+[12147.946345] PM: suspend entry (s2idle)
+[12147.952880] Filesystems sync: 0.002 seconds
+[12147.959315] Freezing user space processes
+[12147.965137] Freezing user space processes completed (elapsed 0.001 seconds)
+[12147.972132] OOM killer disabled.
+[12147.975375] Freezing remaining freezable tasks
+[12148.150146] Freezing remaining freezable tasks completed (elapsed 0.170 secon
+ds)
+[12148.157604] printk: Suspending console(s) (use no_console_suspend to debug)
+q[12148.474840] Enter into es8389_suspend()
+[12148.498371] tpm_tis_spi spi0.0: Ignoring error -5 while suspending
+[12148.755668] fsl-se secure-enclave-0: Successfully unregistered ele-trng
+[12148.756281] PM: suspend devices took 0.588 seconds
+[12148.839439] ptp_netc 0001:00:18.0: enabling device (0000 -> 0002)
+[12150.113851] imx6q-pcie 4c300000.pcie: Phy link never came up
+[12150.115991] fsl-se secure-enclave-0: Successfully registered ele-trng
+[12150.117299] fsl_enetc4 0001:00:00.0: enabling device (0000 -> 0002)
+[12150.117832] fsl_enetc4 0001:00:00.0 eth0: configuring for phy/rgmii-id link mode
+[12150.119413] xhci-hcd xhci-hcd.1.auto: xHC error in resume, USBSTS 0x401, Rei
+nit
+[12150.119426] usb usb1: root hub lost power or was reset
+[12150.119431] usb usb2: root hub lost power or was reset
+[12150.124145] usb usb3: root hub lost power or was reset
+[12150.161555] Enter into es8389_resume()
+[12150.260258] fsl_enetc4 0001:00:08.0: enabling device (0000 -> 0002)
+[12150.260732] fsl_enetc4 0001:00:08.0 eth1: configuring for phy/rgmii-id link mode
+[12150.398014] usb 1-1: reset high-speed USB device number 2 using xhci-hcd
+[12150.654027] usb 2-1: reset SuperSpeed USB device number 2 using xhci-hcd
+[12150.861699] usb 1-1.5: reset high-speed USB device number 3 using xhci-hcd
+[12150.952664] PM: resume devices took 0.836 seconds
+33
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[12151.072235] OOM killer enabled.
+[12151.075381] Restarting tasks ... done.
+[12151.081007] random: crng reseeded on system resumption
+[12151.090576] PM: suspend exit
+root@myd-jmx95-15x15-lpddr5:~# q
+4). mem 模式
+在用户空间向/sys/power/state 写入 mem 即进入相应的电源管理模式，输入休眠命令
+后开发板休眠，将运行状态数据存到内存,并关闭外设,进入等待模式,唤醒较慢，心跳灯停
+止闪烁。
+ 使用 USER 按键唤醒
+将 state 设置为 mem 模式后，按下 USER 按键（S3）后即可唤醒。
+root@myd-jmx95-15x15-lpddr5:~# echo mem > /sys/power/state
+[ 36.179426] PM: suspend entry (deep)
+[ 36.185924] Filesystems sync: 0.002 seconds
+[ 36.192860] Freezing user space processes
+[ 36.199023] Freezing user space processes completed (elapsed 0.001 seconds)
+[ 36.206020] OOM killer disabled.
+[ 36.209240] Freezing remaining freezable tasks
+[ 36.268581] Freezing remaining freezable tasks completed (elapsed 0.054 secon
+ds)
+[ 36.276062] printk: Suspending console(s) (use no_console_suspend to debug)
+[ 36.599100] Enter into es8389_suspend()
+[ 36.934717] fsl-se secure-enclave-0: Successfully unregistered ele-trng
+[ 36.935337] PM: suspend devices took 0.648 seconds
+[ 37.016381] Disabling non-boot CPUs ...
+[ 37.017779] psci: CPU5 killed (polled 4 ms)
+[ 37.020704] psci: CPU4 killed (polled 0 ms)
+[ 37.023657] psci: CPU3 killed (polled 0 ms)
+[ 37.025793] psci: CPU2 killed (polled 4 ms)
+[ 37.028402] psci: CPU1 killed (polled 0 ms)
+[ 37.029102] Enabling non-boot CPUs ...
+[ 37.029358] Detected VIPT I-cache on CPU1
+[ 37.029402] GICv3: CPU1: found redistributor 100 region 0:0x0000000048080000
+[ 37.029445] CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+[ 37.030272] CPU1 is up
+[ 37.030440] Detected VIPT I-cache on CPU2
+[ 37.030464] GICv3: CPU2: found redistributor 200 region 0:0x00000000480a0000
+[ 37.030493] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+[ 37.031114] CPU2 is up
+[ 37.031274] Detected VIPT I-cache on CPU3
+[ 37.031298] GICv3: CPU3: found redistributor 300 region 0:0x00000000480c0000
+[ 37.031326] CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+[ 37.031991] CPU3 is up
+[ 37.032150] Detected VIPT I-cache on CPU4
+[ 37.032174] GICv3: CPU4: found redistributor 400 region 0:0x00000000480e0000
+[ 37.032203] CPU4: Booted secondary processor 0x0000000400 [0x412fd050]
+34
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+[
+[
+[
+[
+[
+[
+[
+[
+[
+[
+nit
+[
+[
+[
+[
+[
+[
+[
+[
+[
+[
+[
+[
+[
+[
+
+软件评估指南
+
+37.032980]
+37.033150]
+37.033176]
+37.033207]
+37.033993]
+38.305950]
+38.308167]
+38.309957]
+38.310483]
+38.311944]
+
+CPU4 is up
+Detected VIPT I-cache on CPU5
+GICv3: CPU5: found redistributor 500 region 0:0x0000000048100000
+CPU5: Booted secondary processor 0x0000000500 [0x412fd050]
+CPU5 is up
+imx6q-pcie 4c300000.pcie: Phy link never came up
+fsl-se secure-enclave-0: Successfully registered ele-trng
+fsl_enetc4 0001:00:00.0: enabling device (0000 -> 0002)
+fsl_enetc4 0001:00:00.0 eth0: configuring for phy/rgmii-id link mode
+xhci-hcd xhci-hcd.1.auto: xHC error in resume, USBSTS 0x401, Rei
+
+38.311956]
+38.311961]
+38.316983]
+38.354430]
+38.356873]
+38.357335]
+38.574216]
+38.710112]
+39.185962]
+39.277104]
+39.512249]
+39.515407]
+39.520132]
+39.529738]
+
+usb usb1: root hub lost power or was reset
+usb usb2: root hub lost power or was reset
+usb usb3: root hub lost power or was reset
+Enter into es8389_resume()
+fsl_enetc4 0001:00:08.0: enabling device (0000 -> 0002)
+fsl_enetc4 0001:00:08.0 eth1: configuring for phy/rgmii-id link mode
+usb 2-1: reset SuperSpeed USB device number 2 using xhci-hcd
+usb 1-1: reset high-speed USB device number 2 using xhci-hcd
+usb 1-1.5: reset high-speed USB device number 3 using xhci-hcd
+PM: resume devices took 0.968 seconds
+OOM killer enabled.
+Restarting tasks ... done.
+random: crng reseeded on system resumption
+PM: suspend exit
+
+ 串口唤醒
+键盘随意输入字符（如 q）即能成功唤醒系统，如下：
+root@myd-jmx95-15x15-lpddr5:~# echo mem > /sys/power/state
+[ 86.050190] PM: suspend entry (deep)
+[ 86.057268] Filesystems sync: 0.003 seconds
+[ 86.063545] Freezing user space processes
+[ 86.069531] Freezing user space processes completed (elapsed 0.001 seconds)
+[ 86.076542] OOM killer disabled.
+[ 86.079780] Freezing remaining freezable tasks
+[ 86.248225] Freezing remaining freezable tasks completed (elapsed 0.163 secon
+ds)
+[ 86.255771] printk: Suspending console(s) (use no_console_suspend to debug)
+q[
+86.574522] Enter into es8389_suspend()
+[ 86.850214] tpm_tis_spi spi0.0: Ignoring error -5 while suspending
+[ 86.851493] fsl-se secure-enclave-0: Successfully unregistered ele-trng
+[ 86.852115] PM: suspend devices took 0.584 seconds
+[ 86.931621] Disabling non-boot CPUs ...
+[ 86.933730] psci: CPU5 killed (polled 4 ms)
+[ 86.937003] psci: CPU4 killed (polled 0 ms)
+[ 86.939580] psci: CPU3 killed (polled 0 ms)
+[ 86.942145] psci: CPU2 killed (polled 4 ms)
+[ 86.944941] psci: CPU1 killed (polled 0 ms)
+35
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[ 86.945582] Enabling non-boot CPUs ...
+[ 86.945922] Detected VIPT I-cache on CPU1
+[ 86.945963] GICv3: CPU1: found redistributor 100 region 0:0x0000000048080000
+[ 86.946005] CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+[ 86.946854] CPU1 is up
+[ 86.947015] Detected VIPT I-cache on CPU2
+[ 86.947039] GICv3: CPU2: found redistributor 200 region 0:0x00000000480a0000
+[ 86.947067] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+[ 86.947762] CPU2 is up
+[ 86.947918] Detected VIPT I-cache on CPU3
+[ 86.947943] GICv3: CPU3: found redistributor 300 region 0:0x00000000480c0000
+[ 86.947972] CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+[ 86.948675] CPU3 is up
+[ 86.948832] Detected VIPT I-cache on CPU4
+[ 86.948858] GICv3: CPU4: found redistributor 400 region 0:0x00000000480e0000
+[ 86.948887] CPU4: Booted secondary processor 0x0000000400 [0x412fd050]
+[ 86.949637] CPU4 is up
+[ 86.949842] Detected VIPT I-cache on CPU5
+[ 86.949871] GICv3: CPU5: found redistributor 500 region 0:0x0000000048100000
+[ 86.949904] CPU5: Booted secondary processor 0x0000000500 [0x412fd050]
+[ 86.950739] CPU5 is up
+[ 88.229915] imx6q-pcie 4c300000.pcie: Phy link never came up
+[ 88.232003] fsl-se secure-enclave-0: Successfully registered ele-trng
+[ 88.233298] fsl_enetc4 0001:00:00.0: enabling device (0000 -> 0002)
+[ 88.233852] fsl_enetc4 0001:00:00.0 eth0: configuring for phy/rgmii-id link mode
+[ 88.235383] xhci-hcd xhci-hcd.1.auto: xHC error in resume, USBSTS 0x401, Rei
+nit
+[ 88.235398] usb usb1: root hub lost power or was reset
+[ 88.235403] usb usb2: root hub lost power or was reset
+[ 88.240212] usb usb3: root hub lost power or was reset
+[ 88.277955] Enter into es8389_resume()
+[ 88.376338] fsl_enetc4 0001:00:08.0: enabling device (0000 -> 0002)
+[ 88.376823] fsl_enetc4 0001:00:08.0 eth1: configuring for phy/rgmii-id link mode
+[ 88.514079] usb 1-1: reset high-speed USB device number 2 using xhci-hcd
+[ 88.770094] usb 2-1: reset SuperSpeed USB device number 2 using xhci-hcd
+[ 88.977761] usb 1-1.5: reset high-speed USB device number 3 using xhci-hcd
+[ 89.068810] PM: resume devices took 0.836 seconds
+[ 89.309513] OOM killer enabled.
+[ 89.312666] Restarting tasks ... done.
+[ 89.318019] random: crng reseeded on system resumption
+[ 89.327364] PM: suspend exit
+root@myd-jmx95-15x15-lpddr5:~# q
+
+36
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.7. EEPROM
+eeprom 是指带电可擦可编程只读存储器。是一种掉电后数据不丢失的存储芯片，可
+以在电脑上或专用设备上擦除已有信息，重新编程，一般用在即插即用。本节将讲解在
+Linux 系统下查看与操作 EEPROM 的步骤与方法。
+1). 查看 EEPROM 的型号
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/bus/i2c/devices/1-0050/name
+24c32
+1). EEPROM 写测试
+下面进行 eeprom 的写测试，先将 eeprom 的前 16 字节清除，再写入 myir2026 字符
+串。
+root@myd-jmx95-15x15-lpddr5:~# dd if=/dev/zero of=/sys/bus/i2c/devices/1-0050/eeprom bs=1 count=16
+16+0 records in
+16+0 records out
+16 bytes copied, 0.0486598 s, 0.3 kB/s
+root@myd-jmx95-15x15-lpddr5:~# echo -n 'myir2026' | dd of=/sys/bus/i2c/devices/1-0050/eeprom bs=1 count=8
+8+0 records in
+8+0 records out
+8 bytes copied, 0.0235135 s, 0.3 kB/s
+2). EEPROM 读测试
+root@myd-jmx95-15x15-lpddr5:~# head -c 16 /sys/bus/i2c/devices/1-0050/eeprom | xxd
+00000000: 6d79 6972 3230 3236 0000 0000 0000 0000 myir2026........
+通过上面的读取命令，可以正确的读取到写入的 myir2026 字符串。
+3). 重启后查看数据
+断电两分钟后再次上电，查看写入的数据。
+root@myd-jmx95-15x15-lpddr5:~# hexdump
+00000000 6d 79 69 72 32 30 32 36 00
+00000010 67 68 0a 00 00 00 00 00 00
+00000020 00 00 00 00 00 00 00 00 00
+*
+000000b0 08 10 08 10 08 10 08 10 08
+000000c0 00 00 00 00 00 00 00 00 00
+*
+00001000
+
+-C
+00
+00
+00
+
+/sys/bus/i2c/devices/1-0050/eeprom
+00 00 00 00 00 00 |myir2026........|
+00 00 00 00 00 00 |gh..............|
+00 00 00 00 00 00 |................|
+
+10 08 10 08 10 00 00 |................|
+00 00 00 00 00 00 00 |................|
+
+37
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3.8. Watchdog
+看门狗定时器（Watchdog Timer, WDT）是嵌入式系统中一种硬件定时器，用于检测
+和恢复系统死机或程序跑飞的情况。
+1). 查看看门狗配置文件
+root@myd-jmx95-15x15-lpddr5:~# cat /etc/systemd/system.conf
+.......
+RuntimeWatchdogSec=30
+RebootWatchdogSec=60
+.......
+ RuntimeWatchdogSec：表示在系统运行时，systemd 会启用 watchdog，每
+隔一段时间喂狗。如果 systemd 超过 30 秒没有喂狗，硬件 watchdog 就会触发系
+统复位。
+ RebootWatchdogSec：表示在重启过程 中 watchdog 的超时时间。如果
+reboot 卡住超过 60 秒，就会触发 watchdog 复位。
+2). 用户空间测试看门狗
+模拟内核崩溃，测试看门狗复位功能，默认 30s 重启系统：
+root@myd-jmx95-15x15-lpddr5:~# echo c > /proc/sysrq-trigger
+......
+[ 257.535973] ---[ end Kernel panic - not syncing: sysrq triggered crash ]--......
+NXP i.MX Release Distro 6.12-walnascar myd-jmx95-15x15-lpddr5 ttyLP0
+myd-jmx95-15x15-lpddr5 login: [ 11.658905] Bluetooth: MGMT ver 1.23
+[ 11.671247] NET: Registered PF_ALG protocol family
+root
+3). 程序测试看门狗
+在使用程序测试看门狗功能时，因为 RuntimeWatchdogSec=30 导致 systemd 占用了
+/dev/watchdog，先要注释掉看门狗配置文件内容后重启开发板在进行测试。操作如下：
+root@myd-jmx95-15x15-lpddr5:~# vi /etc/systemd/system.conf
+.......
+#RuntimeWatchdogSec=30
+RebootWatchdogSec=60
+.......
+注意：在测试完成后需要将 RuntimeWatchdogSec 取消注释，否则系统不会进行喂狗操
+作，系统将会在 30 秒后无限重启。
+使用看门狗功能代码测试文件，来测试看门狗功能。测试方法如下：
+root@myd-jmx95-15x15-lpddr5:~# watchdog_test
+Usage: wdt_driver_test <timeout> <sleep> <test>
+timeout: value in seconds to cause wdt timeout/reset
+38
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+sleep: value in seconds to service the wdt
+test: 0 - Service wdt with ioctl(), 1 - with write()
+设置超时时间为 2S，喂狗时间为 4 秒，喂狗时间大于超时时间，开发板在 2 后超时
+重启：
+root@myd-jmx95-15x15-lpddr5:~# watchdog_test 2 4 0
+Starting wdt_driver (timeout: 2, sleep: 4, test: ioctl)
+Trying to set timeout value=2 seconds
+The actual timeout was set to 2 seconds
+Now reading back -- The timeout is 2 seconds
+U-Boot SPL 2025.04-gecf868c19d3f (May 28 2026 - 09:49:55 +0000)
+SYS Boot reason: por, origin: -1, errid: -1
+SYS shutdown reason: por, origin: -1, errid: -1
+Normal Boot
+Trying to boot from MMC1
+Boot stage: Primary
+Image set: 0, offset: 0x0
+Load image from MMC/SD 0xe5c00
+NOTICE: BL31: v2.12.0(release):lf-6.12.49-2.2.0
+NOTICE: BL31: Built : 10:13:07, Oct 17 2025
+......
+设置超时时间为 4 秒，喂狗时间为 2 秒，超时时间内正常喂狗，系统不会重启，结束
+掉测试后就不会进行喂狗，系统将在 4 秒后重启。
+root@myd-jmx95-15x15-lpddr5:~# watchdog_test 4 2 0
+Starting wdt_driver (timeout: 4, sleep: 2, test: ioctl)
+Trying to set timeout value=4 seconds
+The actual timeout was set to 4 seconds
+Now reading back -- The timeout is 4 seconds
+
+39
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4. 基本外设接口
+4.1. GPIO
+GPIO 的测试是通过文件系统 sysfs 接口来实现的，下面内容以 J13 座子的 3 引脚为
+例说明 GPIO 的使用过程。J13 引脚座子原理图如图 4-1 所示：
+
+图 4-1. J13 座子原理图
+
+1). 查看目前 gpio 的使用情况
+使用下面命令可以查看当前已经配置的 gpio 情况。操作如下：
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/kernel/debug/gpio
+gpiochip0: GPIOs 512-527, parent: i2c/1-0020, 1-0020, can sleep:
+gpio-513 (
+|usb-eio-p1-hog
+) out hi
+gpio-519 (
+|PCIe reset
+) out hi ACTIVE LOW
+gpio-521 (
+|lt9611-eio-p11-hog ) out lo
+gpio-522 (
+|lvds1-eio-p12-hog
+) out lo
+gpio-525 (
+|usb-eio-p15-hog
+) out hi
+gpio-527 (
+|pcie-eio-p17-hog
+) out hi
+gpiochip1:
+gpio-528
+gpio-534
+gpio-538
+gpio-551
+gpio-552
+
+GPIOs 528-559, parent: platform/43810000.gpio, 43810000.gpio:
+(
+|lvds1-gpio2-io0-hog ) out lo
+(
+|hdmi-gpio2-io6-hog ) out lo
+(
+|user-led
+) out hi ACTIVE LOW
+(
+|regulator-usdhc3
+) out hi
+(
+|spi0 CS0
+) out hi ACTIVE LOW
+
+gpiochip2: GPIOs 560-591, parent: platform/43820000.gpio, 43820000.gpio:
+gpio-560 (
+|cd
+) in hi IRQ ACTIVE LOW
+gpio-567 (
+|regulator-usdhc2
+) out lo
+40
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+gpiochip3: GPIOs 592-623, parent: platform/43840000.gpio, 43840000.gpio:
+gpio-606 (
+|interrupt
+) in hi IRQ
+gpiochip4:
+gpio-626
+gpio-633
+gpio-634
+
+GPIOs 624-655, parent: platform/43850000.gpio, 43850000.gpio:
+(
+|regulator-csi
+) out hi
+(
+|key-user
+) in hi IRQ ACTIVE LOW
+(
+|interrupt
+) in hi IRQ
+
+2). 计算引脚 GPIO 值
+根据原理图可知，底板上的 GPIO_IO22_3V3 信号通过 RS0108YQ20 电平转换芯
+片与核心板的 GPIO_IO22 引脚相连。RS0108YQ20 负责完成信号电平转换，因此用户
+对 GPIO_IO22_3V3 的操作最终将映射到 i.MX95 的 GPIO_IO22 引脚，实现 GPIO 输
+入输出功能。
+
+图 4-2. RS0108YQ20 电平转换芯片原理图
+
+在 kernel 源码中搜索对应的引脚配置，操作如下：
+myir-imx-linux/arch/arm64/boot/dts/myir$ cat imx95-pinfunc.h
+......
+#define IMX95_PAD_GPIO_IO22__GPIO2_IO_BIT22
+068 0x026C 0x0000 0x00 0x00
+#define IMX95_PAD_GPIO_IO22__USDHC3_CLK
+0068 0x026C 0x05C8 0x01 0x00
+#define IMX95_PAD_GPIO_IO22__SPDIF_IN
+68 0x026C 0x0454 0x02 0x02
+#define IMX95_PAD_GPIO_IO22__CAN5_TX
+068 0x026C 0x0000 0x03 0x00
+#define IMX95_PAD_GPIO_IO22__TPM5_CH1
+0068 0x026C 0x0000 0x04 0x00
+#define IMX95_PAD_GPIO_IO22__TPM6_EXTCLK
+0068 0x026C 0x0000 0x05 0x00
+#define IMX95_PAD_GPIO_IO22__LPI2C5_SDA
+068 0x026C 0x0514 0x16 0x01
+#define IMX95_PAD_GPIO_IO22__FLEXIO1_FLEXIO_BIT22
+0068 0x026C 0x04C0 0x07 0x00
+......
+
+0x0
+0x
+0x00
+0x0
+0x
+0x
+0x0
+0x
+
+GPIO_IO22 在设备树中被映射为 GPIO2_IO_BIT22，为 GPIO2 组引脚。该引脚在设
+备树中配置为 GPIO2_IO22 功能。
+41
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+myir-imx-linux/arch/arm64/boot/dts/myir$ cat imx95.dtsi
+.....
+gpio2: gpio@43810000 {
+compatible = "fsl,imx95-gpio", "fsl,imx8ulp-gpio";
+reg = <0x0 0x43810000 0x0 0x1000>;
+gpio-controller;
+#gpio-cells = <2>;
+interrupts = <GIC_SPI 49 IRQ_TYPE_LEVEL_HIGH>,
+<GIC_SPI 50 IRQ_TYPE_LEVEL_HIGH>;
+interrupt-controller;
+#interrupt-cells = <2>;
+clocks = <&scmi_clk IMX95_CLK_BUSWAKEUP>,
+<&scmi_clk IMX95_CLK_BUSWAKEUP>;
+clock-names = "gpio", "port";
+gpio-ranges = <&scmi_iomuxc 0 4 32>;
+};
+......
+gpio2 组在设备树中对应 gpio@43810000，对应系统中的 gpiochip1，所以
+GPIO2_IO22 引脚的 GPIO 号为 528+22=550。
+3). 导出 GPIO
+计算出 GPIO 号为 550，下面将导出 GPIO550 这个节点，操作如下：
+root@myd-jmx95-15x15-lpddr5:~# cd /sys/class/gpio/
+root@myd-jmx95-15x15-lpddr5:/sys/class/gpio# echo 550 > export
+root@myd-jmx95-15x15-lpddr5:/sys/class/gpio# ls
+export gpio547 gpio550 gpiochip512 gpiochip528 gpiochip560 gpiochip592
+piochip624 unexport
+
+g
+
+4). 设置/查看 GPIO 方向
+查看当前引脚的方向，并将引脚方向设置为输出。
+root@myd-jmx95-15x15-lpddr5:/sys/class/gpio/gpio550# cat direction
+in
+root@myd-jmx95-15x15-lpddr5:/sys/class/gpio/gpio550# echo out > direction
+5). 设置/查看 GPIO 的值
+设置 0 表示输出低电平，1 表示输出高电平。可以使用万用表连接 PC13 引脚和 GND
+引脚进行测试。
+ 设置输出低电平
+设置低电平输出后，使用万用表量 J13 的 3 号引脚电压如图所示：
+root@myd-jmx95-15x15-lpddr5:/sys/class/gpio/gpio550# echo 0 > value
+
+42
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+图 4-3. 置低输出
+
+ 设置输出高电平
+设置高电平输出后，使用万用表量 J13 的 3 号引脚电压如图所示：
+root@myd-jmx95-15x15-lpddr5:/sys/class/gpio/gpio550# echo 1 > value
+
+图 4-4. 置高输出
+
+43
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.2. LED
+Linux 系统提供了一个独立的子系统以方便从用户空间操作 LED 设备，该子系统以
+文件的形式为 LED 设备提供操作接口。这些接口位于/sys/class/leds 目录下。在硬件资
+源列表中，我们已经列出了开发板上所有的 LED。下面通过命令读写 sysfs 的方式对
+LED 进行测试。下述命令均为通用命令，也是操控 LED 的通用方法。
+1). LED 灯目录
+root@myd-jmx95-15x15-lpddr5:~# cd /sys/class/leds/
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds# ls
+user-led
+2). 测试 LED 灯
+读取当前蓝色 LED 灯的状态，其中 0 表示 LED 灯关闭，1 表示 LED 灯开启。
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds/user-led# cat brightness
+0
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds/user-led# cat brightness
+1
+ 关闭 LED 灯
+向 brightness 节点写入 0，蓝灯 D94 常灭。
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds/user-led# echo 0 > brightness
+ 打开 LED 灯
+向 brightness 节点写入 1，蓝灯 D94 常亮。
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds/user-led# echo 1 > brightness
+ LED 灯闪烁
+向 trigger 节点写入 heartbeat，蓝灯 D94 开始闪烁。
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds/user-led# echo heartbeat > trigger
+ 停止 LED 灯闪烁
+向 trigger 节点写入 none，蓝灯 D94 停止闪烁。
+root@myd-jmx95-15x15-lpddr5:/sys/class/leds/user-led# echo none > trigger
+
+44
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.3. KEY
+MYD-JMX95X 开发板上有 RESET（S1）、User（S3）和 PWR（S2）三个按键。
+Reset 按键主要是用来重启开发板系统。开发板按键如图所示：
+
+图 4-5. 开发板按键图
+
+1). Reset 按键测试
+MYD-JMX95X 可以通过开发板上的按键 S1 进行重启。
+root@myd-jmx95-15x15-lpddr5:~#
+U-Boot SPL 2025.04-gecf868c19d3f (May 28 2026 - 09:49:55 +0000)
+SYS Boot reason: por, origin: -1, errid: -1
+SYS shutdown reason: por, origin: -1, errid: -1
+Normal Boot
+Trying to boot from MMC1
+Boot stage: Primary
+Image set: 0, offset: 0x0
+Load image from MMC/SD 0xe5c00
+NOTICE: BL31: v2.12.0(release):lf-6.12.49-2.2.0
+NOTICE: BL31: Built : 10:13:07, Oct 17 2025
+U-Boot 2025.04-gecf868c19d3f (May 28 2026 - 09:49:55 +0000)
+.........
+45
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2). User 按键测试
+当系统存在相关测试命令，evtest，hexdump 等时，可以进行 User 按键功能是否正
+常。
+ 查看按键 event 信息
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/bus/input/devices
+I: Bus=0019 Vendor=0000 Product=0000 Version=0000
+N: Name="scmi_dev.10"
+P: Phys=bbnsm-pwrkey/input0
+S: Sysfs=/devices/platform/arm-scmi.0.auto/scmi_dev.10/input/input0
+U: Uniq=
+H: Handlers=kbd event0
+B: PROP=0
+B: EV=3
+B: KEY=10000000000000 0
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/platform/keys/input/input1
+U: Uniq=
+H: Handlers=kbd event1
+B: PROP=0
+B: EV=100003
+B: KEY=100000000000 0
+可知，gpio-keys 对应设备事件为 event1。
+ evtest 按键检测
+root@myd-jmx95-15x15-lpddr5:~# evtest
+No device specified, trying to scan all of /dev/input/event*
+Available devices:
+/dev/input/event0:
+scmi_dev.10
+/dev/input/event1:
+keys
+Select the device event number [0-1]: 1
+Input driver version is 1.0.1
+Input device ID: bus 0x19 vendor 0x1 product 0x1 version 0x100
+Input device name: "keys"
+Supported events:
+Event type 0 (EV_SYN)
+Event type 1 (EV_KEY)
+Event code 108 (KEY_DOWN)
+Key repeat handling:
+Repeat type 20 (EV_REP)
+Repeat code 0 (REP_DELAY)
+Value
+250
+Repeat code 1 (REP_PERIOD)
+Value
+33
+46
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+Properties:
+Testing ... (interrupt to exit)
+Event: time 1781508596.989336,
+1
+Event: time 1781508596.989336,
+Event: time 1781508597.151790,
+0
+Event: time 1781508597.151790,
+Event: time 1781508599.756983,
+1
+Event: time 1781508599.756983,
+Event: time 1781508600.035404,
+2
+Event: time 1781508600.035404,
+Event: time 1781508600.075438,
+2
+Event: time 1781508600.239419,
+Event: time 1781508600.258246,
+0
+Event: time 1781508600.258246,
+
+软件评估指南
+
+type 1 (EV_KEY), code 108 (KEY_DOWN), value
+-------------- SYN_REPORT -----------type 1 (EV_KEY), code 108 (KEY_DOWN), value
+-------------- SYN_REPORT -----------type 1 (EV_KEY), code 108 (KEY_DOWN), value
+-------------- SYN_REPORT -----------type 1 (EV_KEY), code 108 (KEY_DOWN), value
+-------------- SYN_REPORT -----------type 1 (EV_KEY), code 108 (KEY_DOWN), value
+-------------- SYN_REPORT -----------type 1 (EV_KEY), code 108 (KEY_DOWN), value
+-------------- SYN_REPORT ------------
+
+按下时 value 值为 1，松开时 value 值为 0，长按时值为 2。
+ hexdump 检测按键
+执行下面命令，操作按键 S3，串口终端会打印出如下信息：
+root@myd-jmx95-15x15-lpddr5:~# hexdump /dev/input/event1
+0000000 aa93 6a2f 0000 0000 c8d5 0006 0000 0000
+0000010 0001 006c 0001 0000 aa93 6a2f 0000 0000
+0000020 c8d5 0006 0000 0000 0000 0000 0000 0000
+0000030 aa93 6a2f 0000 0000 de71 0008 0000 0000
+0000040 0001 006c 0000 0000 aa93 6a2f 0000 0000
+0000050 de71 0008 0000 0000 0000 0000 0000 0000
+0000060 aaa9 6a2f 0000 0000 c526 0006 0000 0000
+0000070 0001 006c 0001 0000 aaa9 6a2f 0000 0000
+0000080 c526 0006 0000 0000 0000 0000 0000 0000
+0000090 aaa9 6a2f 0000 0000 df9b 0008 0000 0000
+00000a0 0001 006c 0000 0000 aaa9 6a2f 0000 0000
+00000b0 df9b 0008 0000 0000 0000 0000 0000 0000
+每按一次 S3 当前终端会打印出当前事件码值，即按键正常。
+3). PWR 按键
+PWR 按键（S2）为电源开关机按键，当开发板上电后，长按 PWR 按键后，系统会
+关机，蓝灯（D94）熄灭，然后再次长按 PWR 按键后系统重新启动。
+
+47
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.4. USB
+MYD-JMX95X 开发板有 2 路 USB2.0 接口(J4)和 2 路 USB3.0 接口(J5)。当拨码开关
+FORCE 为 Float 时，USB2.0 上面接口为 HOST 模式，下面接口不可用；当拨码开关
+FORCE 为 GND 时，USB2.0 上面接口不可用，下方接口可以为 UUU 烧录口和 HOST 模
+式接口。USB3.0 的两个接口都为 HOST 模式，本节通过相关命令或热插拔、USB HUB
+验证 USB Host 驱动的可行性，实现读写 U 盘的功能、USB 枚举功能。
+1). 查看插入 USB 信息
+ 查看 USB2.0 设备信息
+将 USB2.0 的 U 盘连接到开发板 USB Host 接口（J4），提示信息如下：
+root@myd-jmx95-15x15-lpddr5:~# [
+26.474201] usb 1-1.1: new high-speed USB d
+evice number 5 using xhci-hcd
+[ 26.590952] usb-storage 1-1.1:1.0: USB Mass Storage device detected
+[ 26.598172] scsi host0: usb-storage 1-1.1:1.0
+[ 27.620073] scsi 0:0:0:0: Direct-Access
+SanDisk Cruzer Blade
+1.00 PQ:
+0 ANSI: 6
+[ 27.653013] sd 0:0:0:0: [sda] 61341696 512-byte logical blocks: (31.4 GB/29.3 G
+iB)
+[ 27.661863] sd 0:0:0:0: [sda] Write Protect is off
+[ 27.667109] sd 0:0:0:0: [sda] Write cache: disabled, read cache: enabled, doesn'
+t support DPO or FUA
+[ 27.700319] sda: sda1
+[ 27.703090] sd 0:0:0:0: [sda] Attached SCSI removable disk
+从上述信息可以得出需要挂载的设备为 sda1，而且将会自动挂载/run/media/sda1/目
+录下。
+ 查看 USB3.0 设备信息
+将 USB3.0 的 U 盘连接到开发板 USB Host 接口（J5），提示信息如下：
+root@myd-jmx95-15x15-lpddr5:~# [ 455.670093] usb 2-1.3: new SuperSpeed USB
+device number 3 using xhci-hcd
+[ 455.694713] usb-storage 2-1.3:1.0: USB Mass Storage device detected
+[ 455.701606] scsi host1: usb-storage 2-1.3:1.0
+[ 456.740427] scsi 1:0:0:0: Direct-Access
+USB
+SanDisk 3.2Gen1 1.00 P
+Q: 0 ANSI: 6
+[ 456.761906] sd 1:0:0:0: [sdb] 60125184 512-byte logical blocks: (30.8 GB/28.7 G
+iB)
+[ 456.770424] sd 1:0:0:0: [sdb] Write Protect is off
+[ 456.775772] sd 1:0:0:0: [sdb] Write cache: disabled, read cache: enabled, doesn'
+t support DPO or FUA
+[ 456.808001] sdb: sdb1
+[ 456.810779] sd 1:0:0:0: [sdb] Attached SCSI removable disk
+
+48
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+从上述信息可以得出需要挂载的设备为 sda1，而且将会自动挂载/run/media/sda1/目
+录下。
+2). USB2.0 读写测试
+下面使用 32GB 的 USB2.0 进行写入和读取数据测试。
+ USB2.0 写测试
+root@myd-jmx95-15x15-lpddr5:~# cd /run/media/sda1/
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1# time dd if=/dev/zero of=test_file_w bs=10M count=10 conv=fsync
+10+0 records in
+10+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 9.46745 s, 11.1 MB/s
+real
+user
+sys
+
+0m9.484s
+0m0.002s
+0m0.538s
+
+ USB2.0 读测试
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1# time dd if=test_file_w of=/dev/null bs=10M count=10 iflag=direct,nonblock
+10+0 records in
+10+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 5.47392 s, 19.2 MB/s
+real
+user
+sys
+
+0m5.488s
+0m0.000s
+0m0.159s
+测试可得 USB2.0 的写速度为 11.1MB/s，读速度为 19.2MB/s。
+
+3). USB3.0 读写测试
+下面使用 32GB 的 USB3.0 进行写入数据测试。
+ USB3.0 写测试
+root@myd-jmx95-15x15-lpddr5:~# cd /run/media/sda1/
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1# time dd if=/dev/zero of=test_file_w bs=10M count=10 conv=fsync
+10+0 records in
+10+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 4.47288 s, 23.4 MB/s
+real
+user
+sys
+
+0m4.492s
+0m0.002s
+0m0.652s
+49
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ USB3.0 读测试
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1# time dd if=test_file_w of=/dev/null bs=10M count=10 iflag=direct,nonblock
+10+0 records in
+10+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.762542 s, 138 MB/s
+real
+user
+sys
+
+0m0.774s
+0m0.002s
+0m0.101s
+测试可得 USB3.0 的写速度为 23.4MB/s，读速度为 138MB/s。
+
+4). 卸载 U 盘
+ 卸载操作
+卸载 U 盘时要退出挂载目录，使用 umount 卸载 U 盘：
+root@myd-jmx95-15x15-lpddr5:~# umount /run/media/sda1/
+或者使用下面的命令：
+root@myd-jmx95-15x15-lpddr5:~# umount /dev/sda1
+5). USB 枚举
+在 USB2.0 和 USB3.0 上分别插上 USB2.0 的 U 盘和 USB3.0 的 U 盘。
+root@myd-jmx95-15x15-lpddr5:~# df -h
+Filesystem
+Size Used Avail Use% Mounted on
+/dev/root
+28G 2.5G 24G 10% /
+devtmpfs
+1.4G
+0 1.4G 0% /dev
+tmpfs
+1.8G
+0 1.8G 0% /dev/shm
+tmpfs
+730M 9.6M 720M 2% /run
+tmpfs
+1.8G 16K 1.8G 1% /tmp
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/systemd-journald.service
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/systemd-resolved.service
+tmpfs
+1.8G 344K 1.8G 1% /var/volatile
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/systemd-networkd.service
+tmpfs
+365M 12K 365M 1% /run/user/0
+/dev/mmcblk0p1 200M 41M 160M 21% /run/media/mmcblk0p1
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/serial-getty@ttyLP0.service
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/getty@tty1.service
+/dev/sdb1
+30G 101M 30G
+1% /run/media/sdb1
+/dev/sda1
+29G 102M 29G
+1% /run/media/sda1
+可以看出识别到 sda1 和 sdb1 两个 U 盘设备。
+6). 鼠标识别
+在 USB 口上接上鼠标后，查看鼠标接入信息。
+50
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+root@myd-jmx95-15x15-lpddr5:~# dmesg | grep Mouse
+[ 1938.088156] input: PixArt Dell MS116 USB Optical Mouse as /devices/platform/s
+oc/5800d000.usb/usb2/2-1/2-1.1/2-1.1:1.0/0003:413C:301A.0001/input/input2
+[ 1938.090382] hid-generic 0003:413C:301A.0001: input: USB HID v1.11 Mouse [Pi
+xArt Dell MS116 USB Optical Mouse] on usb-5800d000.usb-1.1/input0
+7). 键盘识别
+在 USB 口上接上键盘后，查看键盘接入信息。
+root@myd-jmx95-15x15-lpddr5:~# dmesg | grep Keyboard
+[ 2121.936716] hid-generic 0003:258A:002A.0002: input: USB HID v1.11 Keyboard
+[SINO WEALTH Gaming KB ] on usb-5800d000.usb-1.1/input0
+[ 2122.018288] input: SINO WEALTH Gaming KB Keyboard as /devices/platform/s
+oc/5800d000.usb/usb2/2-1/2-1.1/2-1.1:1.1/0003:258A:002A.0003/input/input6
+[ 2122.019686] hid-generic 0003:258A:002A.0003: input: USB HID v1.11 Keyboard
+[SINO WEALTH Gaming KB ] on usb-5800d000.usb-1.1/input1
+8). USB 烧录
+MYD-JMX95X 支持使用 UUU 烧录的方式，使用双 USB 的数据线将一端接在 USB
+2.0 的下方接口（J4），另一端接在 PC 端。下载发布资料 03-Tools 中的 UUU 烧录工具
+MYD_JMX95X_UUU.zip，解压后点击 MYD-JMX95X_XXEXD.vbs 文件即可进行对应
+eMMC 大小和 DDR 大小的镜像烧录。具体操作参考《MYD-JMX95X Linux 软件开发指南V1.0》第 5.3 章使用 UUU 烧录镜像。
+
+51
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.5. USB OTG
+本 USB OTG 接口支持 Host 和 Device 双模式工作。在 Host 模式下，可连接 U 盘、
+键盘、鼠标等 USB 外设，实现设备扩展和数据传输；在 Device 模式下，开发板可虚拟为
+USB 网络设备，通过 USB 线与 PC 建立网络连接，实现 SSH 登录、文件传输及调试等功
+能，为系统开发和维护提供便利。
+1). HOST 模式
+使用 Type-C 转 USB 的转接头，一端接入 USB OTG 接口（J3），另一端接入 U 盘
+测试 host 模式功能。
+root@myd-jmx95-15x15-lpddr5:~# [ 789.480327] usb 3-1: new high-speed USB dev
+ice number 2 using ci_hdrc
+[ 789.631595] usb-storage 3-1:1.0: USB Mass Storage device detected
+[ 789.638848] scsi host0: usb-storage 3-1:1.0
+[ 790.662338] scsi 0:0:0:0: Direct-Access
+SanDisk Cruzer Blade
+1.00 PQ:
+0 ANSI: 6
+[ 790.698220] sd 0:0:0:0: [sda] 61341696 512-byte logical blocks: (31.4 GB/29.3 G
+iB)
+[ 790.707656] sd 0:0:0:0: [sda] Write Protect is off
+[ 790.713163] sd 0:0:0:0: [sda] Write cache: disabled, read cache: enabled, doesn'
+t support DPO or FUA
+[ 790.755332] sda: sda1
+[ 790.758132] sd 0:0:0:0: [sda] Attached SCSI removable disk
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/partitions
+major minor #blocks name
+179
+179
+179
+179
+179
+8
+8
+
+0
+1
+2
+32
+64
+0
+1
+
+30535680
+204800
+30320640
+4096
+4096
+30670848
+30670832
+
+mmcblk0
+mmcblk0p1
+mmcblk0p2
+mmcblk0boot0
+mmcblk0boot1
+sda
+sda1
+
+上述结果可以看到能正确识别 U 盘设备。
+2). Device 虚拟网口模式
+使用一根 USB Type-C 的数据线，将一端接在 USB OTG 接口（J3），另一端接入
+PC 端测试 Device 虚拟网口功能。
+在 kernel 设备树中配置 OTG 时，会将 OTG 默认成 host 模式。所以需要产生一次中
+断后才会将模式切换成 device 模式。
+&usb2 {
+
+dr_mode = "otg";
+hnp-disable;
+srp-disable;
+
+52
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+adp-disable;
+usb-role-switch;
+role-switch-default-mode = "host";
+snps,dis-u1-entry-quirk;
+snps,dis-u2-entry-quirk;
+status = "okay";
+ports {
+
+};
+
+#address-cells = <1>;
+#size-cells = <0>;
+port@0 {
+reg = <0>;
+usb2_drd_sw: endpoint {
+remote-endpoint = <&typec_dr_sw>;
+};
+};
+
+};
+注意：因为需要触发一次中断才会切换到 device 模式，如果是已经连接好 OTG 到 PC
+端，然后在上电进入系统，需要重新拔插一下，使其产生一次中断。
+执行上述命令后，开发板出现 usb0 这个虚拟网口节点，在 PC 端看到一个虚拟网
+口，如图所示：
+root@myd-jmx95-15x15-lpddr5:~# modprobe g_ether
+[ 29.359542] g_ether gadget.0: HOST MAC ca:7e:e8:02:ca:db
+[ 29.365026] g_ether gadget.0: MAC 02:f7:bc:e3:fb:a3
+[ 29.370050] g_ether gadget.0: Ethernet Gadget, version: Memorial Day 2008
+[ 29.376876] g_ether gadget.0: g_ether ready]
+root@myd-jmx95-15x15-lpddr5:~# ifconfig usb0
+usb0: flags=4098<BROADCAST,MULTICAST> mtu 1500
+ether 52:87:dc:c3:10:8e txqueuelen 1000 (Ethernet)
+RX packets 0 bytes 0 (0.0 B)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 0 bytes 0 (0.0 B)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+
+图 4-6. 虚拟网口
+
+生成虚拟网口配置后，给虚拟网口配置一个网段的 IP，如图所示：
+53
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+图 4-7. 配置虚拟网口 IP 地址
+
+给开发板配置相同网段的 IP 后，进行网络测试。
+root@myd-jmx95-15x15-lpddr5:~# ifconfig usb0 192.168.50.200
+root@myd-jmx95-15x15-lpddr5:~# ifconfig usb0
+usb0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.50.200 netmask 255.255.255.0 broadcast 192.168.50.255
+inet6 fe80::5087:dcff:fec3:108e prefixlen 64 scopeid 0x20<link>
+ether 52:87:dc:c3:10:8e txqueuelen 1000 (Ethernet)
+RX packets 319 bytes 34318 (33.5 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 41 bytes 7020 (6.8 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+root@myd-jmx95-15x15-lpddr5:~# ping -I usb0 192.168.50.100
+PING 192.168.50.100 (192.168.50.100) from 192.168.50.200 usb0: 56(84) bytes of
+data.
+64 bytes from 192.168.50.100: icmp_seq=1 ttl=128 time=0.570 ms
+64 bytes from 192.168.50.100: icmp_seq=2 ttl=128 time=0.635 ms
+64 bytes from 192.168.50.100: icmp_seq=3 ttl=128 time=0.666 ms
+^C
+--- 192.168.50.100 ping statistics --3 packets transmitted, 3 received, 0% packet loss, time 2037ms
+rtt min/avg/max/mdev = 0.570/0.623/0.666/0.040 ms
+
+54
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.6. Micro SD Card
+Micro SD Card，原名 Trans-flash Card(TF 卡)，Micro SD 卡是一种极细小的快闪
+存储器卡。Micro SD 卡相比标准 SD 卡，外形上更加小巧，是 SD 卡类型中尺寸最小的一
+种 SD 卡。尽管 Micro SD 卡的外形大小及接口形状与原来的 SD 卡有所不同，但接口规
+范保持不变，确保了兼容性。若将 Micro SD 插入特定的转接卡中，可当作标准 SD 卡来
+使用，SD 卡已成为目前消费数码设备中应用最广泛的一种存储卡，具有大容量、高性
+能、安全等多种特点的多功能存储卡。Micro SD 卡背面一般有 9 个引脚，包含 4 根数据
+线，支持 1bit/4bit 两种数据传输宽度。
+MYD-JMX95X 有一路 Micro SD 卡槽（J6），下面使用 32GB 的 SD 卡进行测试评
+估。
+1). 查看 SD 卡容量
+插入 SD 卡后，通过 fdisk-l 命令可以查询到 SD 卡分区信息及容量：
+root@myd-jmx95-15x15-lpddr5:~# [ 450.870743] mmc1: host does not support read
+ing read-only switch, assuming write-enable
+[ 451.020935] mmc1: new ultra high speed SDR104 SDHC card at address aaaa
+[ 451.028386] mmcblk1: mmc1:aaaa SD32G 29.7 GiB
+[ 451.034719] mmcblk1: p1
+root@myd-jmx95-15x15-lpddr5:~# fdisk -l /dev/mmcblk1
+Disk /dev/mmcblk1: 29.72 GiB, 31914983424 bytes, 62333952 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xa39757a1
+Device
+Boot Start
+End Sectors Size Id Type
+/dev/mmcblk1p1
+8192 62333951 62325760 29.7G c W95 FAT32 (LBA)
+SD 卡容量为 29.72 GiB，且自动将 SD 卡目录挂载在/run/media/mmcblk1p1/目录
+上。
+2). 查看 SD 卡分区信息
+查看系统中的磁盘分区信息。
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/partitions
+major minor #blocks name
+179
+179
+179
+179
+179
+179
+
+0
+1
+2
+32
+64
+96
+
+30535680 mmcblk0
+204800 mmcblk0p1
+30320640 mmcblk0p2
+4096 mmcblk0boot0
+4096 mmcblk0boot1
+31166976 mmcblk1
+55
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+179
+97 31162880 mmcblk1p1
+ Mmcblk1：SD 卡的物理磁盘。
+ Mmcblk1p*：SD 卡的逻辑磁盘。
+3). SD 卡的性能测试
+性能测试主要测试 SD 卡在 linux 系统下对文件的读写速度，一般结合 time 与 dd 双命
+令进行测试。挂载需要测试的 SD 卡分区，这里以/dev/mmcblk1p1 分区为例，挂载目录为
+/run/media/mmcblk1p1/。
+ 写文件测试
+root@myd-jmx95-15x15-lpddr5:~# cd /run/media/mmcblk1p1/
+root@myd-jmx95-15x15-lpddr5:/run/media/mmcblk1p1# time dd if=/dev/zero of=write_file bs=20M count=10 conv=fsync
+10+0 records in
+10+0 records out
+209715200 bytes (210 MB, 200 MiB) copied, 6.6156 s, 31.7 MB/s
+real
+user
+sys
+
+0m6.628s
+0m0.002s
+0m0.993s
+
+ 读文件测试
+root@myd-jmx95-15x15-lpddr5:/run/media/mmcblk1p1# time dd if=write_file of=/dev/null bs=20M count=10 iflag=direct,nonblock
+10+0 records in
+10+0 records out
+209715200 bytes (210 MB, 200 MiB) copied, 2.41088 s, 87.0 MB/s
+real
+user
+sys
+
+0m2.424s
+0m0.006s
+0m0.278s
+测试可得 SD 卡的写速度为 31.7MB/s，读速度为 87.0MB/s。
+
+56
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.7. RTC
+RTC（实时时钟）作为独立计时模块，可在系统关机期间持续运行并保持时间记录，
+待设备重启后自动同步至系统时钟。针对常规功耗场景的 RTC 功能验证，可通过 Linux 系
+统标准工具（如 hwclock 和 date 命令）完成全流程测试：首先使用 date -s 设定系统时间
+并通过 hwclock -w 将其写入目标 RTC 模块，随后断电重启后调用 hwclock -s 从 RTC 回
+读时间并与系统时间对比，最终验证 RTC 在断电期间的计时连续性及数据保持能力。
+RTC 时钟原理图如图所示
+
+图 4-8. RTC 原理图
+
+1). 查看系统 RTC 设备
+root@myd-jmx95-15x15-lpddr5:~# ls -l /dev/rtc*
+lrwxrwxrwx 1 root root
+4 Jun 15 16:40 /dev/rtc -> rtc0
+crw------- 1 root root 251, 0 Jun 15 16:40 /dev/rtc0
+其中 rtc0 为外部 rtc，使用 rtc0 进行测试。
+2). 设置系统时间
+开发板连接网络时系统开发的时候集成了对时的功能，所以在使用 date 查看时间时会
+与 windows 下的时间一致。为了测试 rtc 的功能，在将系统时间设置为 2026-06-15
+16:00:00。
+root@myd-jmx95-15x15-lpddr5:~# date
+Mon Jun 15 16:52:39 CST 2026
+root@myd-jmx95-15x15-lpddr5:~# date -s "2026-06-15 16:52:00"
+Mon Jun 15 16:52:00 CST 2026
+[ 33.464845] systemd-journald[180]: Time jumped backwards, rotating.
+root@myd-jmx95-15x15-lpddr5:~# date
+Mon Jun 15 16:52:02 CST 2026
+ 将系统时间写入 RTC
+将上一步 date 命令设置的系统时间写入到 RTC 设备：
+57
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+root@myd-jmx95-15x15-lpddr5:~# hwclock -w -f /dev/rtc0
+ 读取 RTC 时间
+root@myd-jmx95-15x15-lpddr5:~# hwclock -r -f /dev/rtc0
+2026-06-15 16:53:30.722078+08:00
+ 掉电保持 RTC 时间
+将开发板关机断开电源，将 RTC 外部电源连接到 J6 接口上，连接如图所示：
+
+图 4-9. RTC 电源连接图
+
+注意：RTC 电源的红线为正极，需要接在 J30 接口的 1 引脚上，J6 接口上“▲”指向的
+一端。黑线为负极，接在 J30 接口的 2 引脚上。
+经过几分钟左右，重新上电开机。查看 RTC 时间：
+root@myd-jmx95-15x15-lpddr5:~# hwclock -r -f /dev/rtc0
+2026-06-15 17:00:34.411634+08:00
+重新开机之后查看的 RTC 时间和系统时间比之前设置的时候增加了大约 7 分钟，说
+明 RTC 工作正常。如果需要详细测试 RTC 的精度，可以将断电时间延长如 24 小时，测
+试 RTC 时间与标准时间的差异。
+
+58
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.8. PCIE
+PCIE（Peripheral Component Interconnect Express，高速外设组件互连标准）是一
+种高速串行计算机扩展总线标准，用于将 CPU 与各种外部设备（如显卡、NVMe 固态硬
+盘、网卡、AI 加速卡等）连接起来。它采用点对点串行连接，每个设备独享通道带宽，无
+需与其他设备竞争，从而实现了低延迟、高吞吐量的数据传输。PCIe 支持 x1、x4、x8、
+x16 等多种通道配置，通道数越多，带宽越高（例如 PCIe 3.0 x4 带宽约 4 GB/s）。经
+过多代发展（从 1.0 到 6.0），PCIe 已成为现代计算机和嵌入式系统中最重要的内部扩
+展接口标准。
+MYD-JMX95X 开发板上支持一路 PCIEA（J26）接口，下面使用 M.2 接口的的
+128GB NVMe SSD 接入 PCIEA 口进行测试。
+1). NVMe SSD 信息读取
+root@myd-jmx95-15x15-lpddr5:~# cat /proc/partitions
+major minor #blocks name
+179
+0 30535680 mmcblk0
+179
+1
+204800 mmcblk0p1
+179
+2 30320640 mmcblk0p2
+179
+32
+4096 mmcblk0boot0
+179
+64
+4096 mmcblk0boot1
+259
+0 125034840 nvme0n1
+259
+1 125033799 nvme0n1p1
+root@myd-jmx95-15x15-lpddr5:~# df -h
+Filesystem
+Size Used Avail Use% Mounted on
+/dev/root
+28G 2.4G 24G 10% /
+devtmpfs
+1.4G
+0 1.4G 0% /dev
+tmpfs
+1.8G
+0 1.8G 0% /dev/shm
+tmpfs
+730M 9.6M 720M 2% /run
+tmpfs
+1.8G 12K 1.8G 1% /tmp
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/systemd-journald.service
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/systemd-resolved.service
+tmpfs
+1.8G 312K 1.8G 1% /var/volatile
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/systemd-networkd.service
+/dev/mmcblk0p1 200M 41M 160M 21% /run/media/mmcblk0p1
+/dev/nvme0n1p1 117G 3.6G 113G
+4% /run/media/SSD-nvme0n1p1
+tmpfs
+365M 12K 365M 1% /run/user/0
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/serial-getty@ttyLP0.service
+tmpfs
+1.0M
+0 1.0M 0% /run/credentials/getty@tty1.service
+由上面的结果可知，NVMe SSD 设备节点为/dev/nvme0n1p1 并且自动挂载在
+/run/media/SSD-nvme0n1p1 目录。
+
+59
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2). NVMe SSD 读写测试
+ 写数据测试
+root@myd-jmx95-15x15-lpddr5:~# cd /run/media/
+SSD-nvme0n1p1/ mmcblk0p1/
+root@myd-jmx95-15x15-lpddr5:~# cd /run/media/SSD-nvme0n1p1/
+root@myd-jmx95-15x15-lpddr5:/run/media/SSD-nvme0n1p1# time dd if=/dev/zero of=test_file bs=1M count=100 conv=fsync
+100+0 records in
+100+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.328515 s, 319 MB/s
+real
+user
+sys
+
+0m0.337s
+0m0.001s
+0m0.256s
+
+ 读取数据测试
+root@myd-jmx95-15x15-lpddr5:/run/media/SSD-nvme0n1p1# time dd if=test_file of=/dev/null bs=1M count=100 iflag=direct,nonblock
+100+0 records in
+100+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.157913 s, 664 MB/s
+real
+user
+sys
+
+0m0.165s
+0m0.001s
+0m0.055s
+上述的测试结果可知，写入数据的速度为 319 MB/s，读取数据的速度为 664 MB/s。
+
+60
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.9. FAN 接口
+FAN 接口（J2）采用 3-Pin 连接器，支持 12V 供电，通过 PWM 信号控制 MOSFET
+开关实现风扇调速，并具备转速反馈（TACH）监测功能，适用于主动散热场景。
+1). 查看当前的 PWM 值
+使用下面的命令查看当前风扇的 PWM 值。
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/class/hwmon/hwmon2/pwm1
+128
+上述命令查看到风扇当前的 PWM 值为 128，风扇的冷却等级、PWM 占空比、风扇
+的转速等级和触发的温度对应如下表所示：
+表 4-1. 风扇对应等级关系表
+冷却等级
+state 0
+state 1
+state 2
+state 3
+
+风扇转速等级
+
+PWM 占空比
+64（25%）
+128（50%）
+192（75%）
+255（100%）
+
+最低
+中低速
+中高速
+全速
+
+触发温度
+< 55℃
+≥ 55℃
+≥65℃
+≥75℃
+
+2). 设置风扇最大转速
+root@myd-jmx95-15x15-lpddr5:~# echo 255 > /sys/class/hwmon/hwmon2/pwm1
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/class/hwmon/hwmon2/pwm1
+255
+
+61
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.10. DISPLAY
+MYD-JMX95X 开发板支持 HDMI、MIPI DSI 以及 LVDS 多种显示接口。由于不同
+显示接口对应的硬件配置和驱动参数存在差异，在使用相应显示设备前，需要切换至对应
+的设备树文件，以确保系统正确加载显示控制器、显示面板及相关外设驱动。不同显示接
+口对应的设备树文件名称及功能说明如下表所示。
+表 4-2. 设备树名称及描述表
+设备树名称
+
+设备树描述
+
+myd-jmx95-15x15.dtb
+myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+myd-jmx95-15x15-dsi-mipi101c.dtb
+myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb
+myd-jmx95-15x15-lvds-dual.dtb
+myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb
+
+基础功能设备树
+支持 4KHDMI 显示，LVDS1 显示和摄像头功能
+支持 MIPI DSI 显示
+支持 HDMI 显示，LVDS1 显示和摄像头功能
+支持双路 LVDS 双通道显示
+支持 LVDS0 和 LVDS1 显示和摄像头功能
+
+62
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.10.1. HDMI 显示
+MYD-JMX95X 开发板板载 LT9611 显示转换芯片，可将处理器输出的视频信号转换
+为 HDMI 信号输出。该接口支持最高 4K@30fps（3840×2160）超高清分辨率显示，具备
+清晰细腻的画面表现能力，可满足高清视频播放、图形界面显示以及工业显示终端等应用
+需求。用户只需通过 HDMI 线连接显示器，即可实现高分辨率图像和视频内容的输出显
+示。
+1). 1920x1080 分辨率显示
+将分辨率为 1920x1080 的 HDMI 显示屏使用 HDMI 线连接在开发板的 HDMI 接口上
+（J31）。
+ 切换设备树
+在系统上电启动时，快速按下 Enter 按键，进入 uboot 调试阶段，然后进行设备树切
+换，使用的设备树为 myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb，操作如下：
+u-boot=> setenv fdtfile myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb
+u-boot=> save
+save saveenv
+u-boot=> saveenv
+Saving Environment to MMC... Writing to redundant MMC(0)... OK
+u-boot=> printenv fdtfile
+fdtfile=myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb
+u-boot=> reset
+输入 reset 命令重新启动系统。
+ 查看分辨率
+使用下面的指令查看当前 HDMI 显示的分辨率，操作如下：
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/kernel/debug/dri/0/state
+......
+crtc[40]: crtc-0
+enable=1
+active=1
+self_refresh_active=0
+planes_changed=1
+mode_changed=0
+active_changed=0
+connectors_changed=0
+color_mgmt_changed=0
+plane_mask=1
+connector_mask=1
+encoder_mask=1
+mode: "1920x1080": 60 148500 1920 2008 2052 2200 1080 1084 1089 11
+25 0x40 0x5
+......
+63
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ 显示测试
+使用 gst-play-1.0 播放一个 1080p 的视频文件进行显示测试。
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1/imx95_vpu_test_sources/H264_AVC_1080p# gst-play-1.0 Test_Jellyfin_1080p_AVC_10M.mp4
+Press 'k' to see a list of keyboard shortcuts.
+Now playing /run/media/sda1/imx95_vpu_test_sources/H264_AVC_1080p/Test_Jellyfin
+_1080p_AVC_10M.mp4
+Prerolling...
+====== AIUR: 4.10.2 build on Nov 21 2025 02:44:25. ======
+Core: MPEG4PARSER_06.22.16 build on Aug 19 2025 07:29:56
+file: /usr/lib/imx-mm/parser/lib_mp4_parser_arm_elinux.so.3.2
+-----------------------Track 00 [video_0] Enabled
+Duration: 0:00:29.950000000
+Language: und
+Mime:
+video/x-h264, parsed=(boolean)true, alignment=(string)au, stream-format=(stri
+ng)avc, width=(int)1920, height=(int)1080, framerate=(fraction)60/1, interlace-mode=(st
+ring)progressive, codec_data=(buffer)01640028ffe1001027640028ac5680780227e59a8
+081008101000428ee3cb0fdf8f800
+-----------------------Redistribute latency...
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+[ 248.575351] wave6-vpu 4c480000.vpu: product: 0x00006330, fw_version : v4.0.0
+_gdc278598(r358659), hw_version : 0x443b3
+Redistribute latency...
+Redistribute latency...
+0:00:29.9 / 0:00:29.9
+Reached end of play list.
+Total showed frames (913), playing for (0:00:29.985563806), fps (30.448).
+
+图 4-10. 1080p 视频显示图
+
+64
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2). 3840x2160 分辨显示
+将分辨率为 3840x2160 的 HDMI 显示屏使用 HDMI 线连接在开发板的 HDMI 接口上
+（J31）。
+ 切换设备树
+在系统上电启动时，快速按下 Enter 按键，进入 uboot 调试阶段，然后进行设备树切
+换，使用的设备树为 myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb，操作如下：
+u-boot=> setenv fdtfile myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+u-boot=> save
+save saveenv
+u-boot=> saveenv
+Saving Environment to MMC... Writing to redundant MMC(0)... OK
+u-boot=> printenv fdtfile
+fdtfile=myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+u-boot=> reset
+输入 reset 命令重新启动系统。
+ 查看分辨率
+使用下面的指令查看当前 HDMI 显示的分辨率，操作如下：
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/kernel/debug/dri/0/state
+......
+crtc[40]: crtc-0
+enable=1
+active=1
+self_refresh_active=0
+planes_changed=1
+mode_changed=0
+active_changed=0
+connectors_changed=0
+color_mgmt_changed=0
+plane_mask=1
+connector_mask=1
+encoder_mask=1
+mode: "3840x2160": 30 297000 3840 4016 4104 4400 2160 2168 2178 22
+50 0x40 0x5
+......
+ 显示测试
+使用 gst-play-1.0 播放一个 4K 视频文件进行显示测试。
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1/imx95_vpu_test_sources/H265_HEVC_4K# gst-play-1.0 Test_Jellyfin_4K_HEVC_8bit_60M.mp4
+Press 'k' to see a list of keyboard shortcuts.
+Now playing /run/media/sda1/imx95_vpu_test_sources/H265_HEVC_4K/Test_Jellyfin_4
+K_HEVC_8bit_60M.mp4
+Prerolling...
+65
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+====== AIUR: 4.10.2 build on Nov 21 2025 02:44:25. ======
+Core: MPEG4PARSER_06.22.16 build on Aug 19 2025 07:29:56
+file: /usr/lib/imx-mm/parser/lib_mp4_parser_arm_elinux.so.3.2
+-----------------------Track 00 [video_0] Enabled
+Duration: 0:00:29.950000000
+Language: und
+Mime:
+video/x-h265, parsed=(boolean)true, alignment=(string)au, stream-format=(stri
+ng)hev1, width=(int)3840, height=(int)2160, framerate=(fraction)60/1, codec_data=(buff
+er)010160000000b000000000009cf000fcfdf8f800000f03a00001001840010c01ffff016000
+000300b0000003000003009c170240a10001002a420101016000000300b000000300000
+3009ca001e020021c58817b916452ffcb9fc4feb016a020402010a2000100074401c072f0
+5324
+-----------------------Redistribute latency...
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Redistribute latency...
+Redistribute latency...
+0:00:29.8 / 0:00:29.9
+Reached end of play list.
+Total showed frames (330), playing for (0:00:29.904150556), fps (11.035).
+
+图 4-11. 4K 视频显示图
+
+66
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.10.2. LVDS1 和 HDMI 同时显示
+MYD-JMX95X 开发板支持 HDMI 与 LVDS 显示接口同时输出，可实现双屏异显或双
+屏同步显示功能。其中，HDMI 接口通过 LT9611 显示转换芯片输出，最高支持 4K 超高
+清分辨率显示；LVDS 接口支持连接 MY-LVDS070C 等 LVDS 显示屏。使用双屏显示
+功能时，可根据 HDMI 输出分辨率选择对应的设备树文件。其中，myd-jmx95-15x15-4klt9611-lvds1-ov5640.dtb 支持 HDMI 4K 显示与 LVDS1 显示同时输出，myd-jmx9515x15-lt9611-lvds1-ov5640.dtb 支持 HDMI 1080P 显示与 LVDS1 显示同时输出。切换
+至对应设备树并重启系统后，即可实现 HDMI 与 LVDS 双屏显示功能。
+下面以 HDMI 4K 显示和 LVDS1 显示为例，HDMI 1080P 显示操作一致。
+1). 切换设备树
+在系统上电启动时，快速按下 Enter 按键，进入 uboot 调试阶段，然后进行设备树切
+换，使用的设备树为 myd-jmx95-15x15-lvds-dual.dtb。
+u-boot=> setenv fdtfile myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+u-boot=> save
+save saveenv
+u-boot=> saveenv
+Saving Environment to MMC... Writing to redundant MMC(0)... OK
+u-boot=> printenv fdtfile
+fdtfile=myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb
+u-boot=> reset
+2). 打开同时显示配置
+将 weston.ini 配置文件中的 clone-mode 的值改为 1 即可开启同时显示。
+root@myd-jmx95-15x15-lpddr5:/# vi /etc/xdg/weston/weston.ini
+......
+clone-mode=1
+.......
+3). 查看分辨率
+通过下面的命令查看接上的 LVDS 屏和 HDMI 屏分辨率是否正确，操作如下：
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/kernel/debug/dri/0/state
+.......
+crtc[40]: crtc-0
+enable=1
+active=1
+self_refresh_active=0
+planes_changed=1
+mode_changed=0
+active_changed=0
+connectors_changed=0
+color_mgmt_changed=0
+plane_mask=1
+connector_mask=1
+67
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+encoder_mask=1
+mode: "3840x2160": 30 297000 3840 4016 4104 4400 2160 2168 2178 22
+50 0x40 0x5
+crtc[51]: crtc-1
+enable=1
+active=1
+self_refresh_active=0
+planes_changed=1
+mode_changed=0
+active_changed=0
+connectors_changed=0
+color_mgmt_changed=0
+plane_mask=2
+connector_mask=2
+encoder_mask=2
+mode: "1024x600": 59 50000 1024 1112 1118 1294 600 625 630 650 0x4
+8 0x0
+......
+上述结果显示，HMDI 显示分辨率为 3840x2160，LVDS 显示分辨率为 1024x600。
+4). 显示测试
+使用 gst-play-1.0 播放一个 4K 的视频播放 4K 视频文件进行双屏显示测试，视频画面
+将同时显示在 HDMI 显示器和 LVDS 显示屏上。
+root@myd-jmx95-15x15-lpddr5:/run/media/sda1/imx95_vpu_test_sources/H265_HEVC_
+4K# gst-play-1.0 Test_Jellyfin_4K_HEVC_8bit_60M.mp4
+Press 'k' to see a list of keyboard shortcuts.
+Now playing /run/media/sda1/imx95_vpu_test_sources/H265_HEVC_4K/Test_Jellyfin_4
+K_HEVC_8bit_60M.mp4
+Prerolling...
+====== AIUR: 4.10.2 build on Nov 21 2025 02:44:25. ======
+Core: MPEG4PARSER_06.22.16 build on Aug 19 2025 07:29:56
+file: /usr/lib/imx-mm/parser/lib_mp4_parser_arm_elinux.so.3.2
+-----------------------Track 00 [video_0] Enabled
+Duration: 0:00:29.950000000
+Language: und
+Mime:
+video/x-h265, parsed=(boolean)true, alignment=(string)au, stream-format=(stri
+ng)hev1, width=(int)3840, height=(int)2160, framerate=(fraction)60/1, codec_data=(buff
+er)010160000000b000000000009cf000fcfdf8f800000f03a00001001840010c01ffff016000
+000300b0000003000003009c170240a10001002a420101016000000300b000000300000
+3009ca001e020021c58817b916452ffcb9fc4feb016a020402010a2000100074401c072f0
+5324
+-----------------------Redistribute latency...
+====== V4L2DEC: 1.26.6 build on Nov 13 2025 09:04:29. ======
+Redistribute latency...
+Redistribute latency...
+0:00:29.9 / 0:00:29.9
+Reached end of play list.
+Total showed frames (387), playing for (0:00:29.974784556), fps (12.911).
+
+69
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+图 4-12. LVDS 和 HDMI 同时显示
+
+70
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.10.3. LVDS 显示
+MYD-JMX95X 开发板提供 两路 LVDS 显示接口，分别为 LVDS0（J11） 和
+LVDS1（J10），支持连接 MYIR 配套的 MY-LVDS070C 7 英寸液晶显示模块。开发板
+支持单路 LVDS 和 双路 LVDS 显示模式，可根据显示屏规格及应用需求灵活配置。其
+中，单路 LVDS 模式适用于常规分辨率显示应用，双路 LVDS 模式可提供更高的数据带
+宽，满足高分辨率显示需求。使用前需切换至对应的设备树配置，以正确加载 LVDS 显
+示驱动和面板参数。
+1). LVDS 显示连接
+LVDS0（J11） 和 LVDS1（J10）的连接方式一致，下面为 LVDS1（J10）的连接
+为例。使用 40-pin FPC 同面排线 连接显示屏与开发板。连接时，请确保排线两端的方向
+正确：在显示屏接口端，排线蓝色补强板朝上插入连接器；在开发板接口端，排线蓝色补
+强板同样朝上插入连接器。确认排线完全插入并锁紧后，即可完成显示接口连接，具体连
+接方式如下图所示。
+
+图 4-13. LVDS1 连接图
+
+2). 切换设备树
+在系统上电启动时，快速按下 Enter 按键，进入 uboot 调试阶段，然后进行设备树切
+换，根据表 4-2 内容可知 LVDS1 可以使用 myd-jmx95-15x15-lt9611-lvds1-ov5640.dtb、
+myd-jmx95-15x15-4k-lt9611-lvds1-ov5640.dtb 和 myd-jmx95-15x15-lvds0-lvds1ov5640.dtb 三个设备树。而使用 LVDS0 只能使用 myd-jmx95-15x15-lvds0-lvds1ov5640.dtb 这个设备树。下面以 myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb 为例来介绍
+LVDS0 和 LVDS1。
+u-boot=> setenv fdtfile myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb
+u-boot=> save
+save saveenv
+u-boot=> saveenv
+Saving Environment to MMC... Writing to redundant MMC(0)... OK
+u-boot=> printenv fdtfile
+fdtfile=myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb
+u-boot=> reset
+输入 reset 命令重新启动系统。
+71
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3). 单路 LVDS 显示
+使用 myd-jmx95-15x15-lvds0-lvds1-ov5640.dtb 设备树可以同时接 LVDS0 和 LVDS1
+两个显示屏，如果用户只使用 LVDS0 或者 LVDS1 单个屏显示，以 LVDS0 为例，LVDS1
+操作类似。
+ 查看分辨率
+root@myd-jmx95-15x15-lpddr5:~# fbset
+mode "1024x600"
+geometry 1024 600 1024 600 32
+timings 0 0 0 0 0 0 0
+rgba 8/16,8/8,8/0,0/0
+endmode
+LVDS 显示屏的分辨率为 1024x600
+ LVGL 显示
+使用 MYD-JMX95X 开发板系统自带 myir_lvgl 的 lvgl 图形程序，可以测试分辨率是否
+够正常，运行操作如下：
+root@myd-jmx95-15x15-lpddr5:~# myir_lvgl -b wayland -W 1024 -H 600
+
+图 4-14. LVGL demo 显示图
+
+72
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ 触摸测试
+MY-LVDS070C 7 英寸液晶显示模块支持触摸，触摸测试操作如下：
+root@myd-jmx95-15x15-lpddr5:~# evtest
+No device specified, trying to scan all of /dev/input/event*
+Available devices:
+/dev/input/event0:
+scmi_dev.10
+/dev/input/event1:
+keys
+/dev/input/event2:
+generic ft5x06 (79)
+Select the device event number [0-2]: 2
+Input driver version is 1.0.1
+Input device ID: bus 0x18 vendor 0x0 product 0x0 version 0x0
+Input device name: "generic ft5x06 (79)"
+Supported events:
+Event type 0 (EV_SYN)
+Event type 1 (EV_KEY)
+Event code 330 (BTN_TOUCH)
+Event type 3 (EV_ABS)
+Event code 0 (ABS_X)
+Value
+338
+Min
+0
+Max
+1023
+Event code 1 (ABS_Y)
+Value
+534
+Min
+0
+Max
+599
+Event code 47 (ABS_MT_SLOT)
+Value
+0
+Min
+0
+Max
+4
+Event code 53 (ABS_MT_POSITION_X)
+Value
+0
+Min
+0
+Max
+1023
+Event code 54 (ABS_MT_POSITION_Y)
+Value
+0
+Min
+0
+Max
+599
+Event code 57 (ABS_MT_TRACKING_ID)
+Value
+0
+Min
+0
+Max
+65535
+Properties:
+Property type 1 (INPUT_PROP_DIRECT)
+Testing ... (interrupt to exit)
+Event: time 1781687820.923037, type 3 (EV_ABS), code 57 (ABS_MT_TRACKING_
+ID), value 5
+Event: time 1781687820.923037, type 3 (EV_ABS), code 53 (ABS_MT_POSITION_
+X), value 547
+73
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+Event: time 1781687820.923037,
+Y), value 311
+Event: time 1781687820.923037,
+1
+Event: time 1781687820.923037,
+Event: time 1781687820.923037,
+Event: time 1781687820.923037,
+Event: time 1781687820.957892,
+ID), value -1
+Event: time 1781687820.957892,
+0
+Event: time 1781687820.957892,
+
+软件评估指南
+
+type 3 (EV_ABS), code 54 (ABS_MT_POSITION_
+type 1 (EV_KEY), code 330 (BTN_TOUCH), value
+type 3 (EV_ABS), code 0 (ABS_X), value 547
+type 3 (EV_ABS), code 1 (ABS_Y), value 311
+-------------- SYN_REPORT -----------type 3 (EV_ABS), code 57 (ABS_MT_TRACKING_
+type 1 (EV_KEY), code 330 (BTN_TOUCH), value
+-------------- SYN_REPORT ------------
+
+74
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4). 两路 LVDS 同时显示
+ 查看设备信息
+root@myd-jmx95-15x15-lpddr5:~# cat /sys/kernel/debug/dri/0/state
+......
+connector[42]: LVDS-1
+crtc=crtc-0
+self_refresh_aware=0
+max_requested_bpc=0
+colorspace=Default
+connector[53]: LVDS-2
+crtc=crtc-1
+self_refresh_aware=0
+max_requested_bpc=0
+colorspace=Default
+在 DRM 显示子系统中，42 和 53 是内核为 LVDS-1 和 LVDS-2 两个显示连接器分配
+的唯一 Connector ID，用于在驱动层和用户层（如 modetest、Weston 配置）中精准区
+分和引用不同的显示输出接口，其中 42 对应硬件接口 LVDS0（软件命名为 LVDS-1），
+53 对应硬件接口 LVDS1（软件命名为 LVDS-2），通过数字 ID 引用可避免名称歧义，
+确保显示和触摸映射配置的准确性。
+ 查看显示关系
+root@myd-jmx95-15x15-lpddr5:~# wayland-info
+interface: 'wl_compositor',
+version: 5, name: 1
+interface: 'wl_subcompositor',
+version: 1, name: 2
+interface: 'wp_viewporter',
+version: 1, name: 3
+interface: 'zxdg_output_manager_v1',
+version: 2, name: 4
+xdg_output_v1
+output: 23
+name: 'LVDS-2'
+logical_x: 1024, logical_y: 0
+logical_width: 1024, logical_height: 600
+xdg_output_v1
+output: 22
+name: 'LVDS-1'
+logical_x: 0, logical_y: 0
+logical_width: 1024, logical_height: 600
+......
+根据 wayland-info 输出，当前双屏扩展模式中 LVDS-1 位于坐标原点 (0,0) 并被系统
+识别为主屏，而 LVDS-2 位于 (1024,0) 作为副屏；由于触摸设备默认将坐标事件映射到
+原点所在的屏幕，且未配置独立的触摸映射规则，因此触摸点击仅会响应在 LVDS-1
+上，而 LVDS-2 虽正常显示画面却无法接收触摸输入，若需在副屏上响应触摸，需
+在 weston.ini 中将触摸映射或主屏配置指向 LVDS-2。
+
+75
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ 双路 LVDS 显示实现
+通过分析 wayland-info 的输出发现，默认配置下双 LVDS 屏幕虽已扩展显示，但触
+摸事件仅能响应位于坐标原点的主屏（LVDS-1），副屏（LVDS-2）无法接收触摸输入。
+针对该问题，通过修改相关配置文件中的输出布局与输入映射规则，将双屏设置为正确的
+扩展模式，并显式配置触摸设备的坐标映射至整个桌面空间，最终实现了双屏画面的同时
+显示与触摸事件的完整响应，确保在两个屏幕上均可进行正常的触摸交互操作。下面以
+LVDS0 作为主屏显示，LVDS1 作为副屏显示。操作如下：
+LVDS0 作为主屏显示，LVDS1 作为副屏显示是需要打开克隆模式，且将 cloneconnector-id 配置为 LVDS0 的 ID 标识。如果需要 LVDS1 作为主屏显示，LVDS0 作为副
+屏显示，只需要将 clone-connector-id 改为 52。
+root@myd-jmx95-15x15-lpddr5:~# vi /etc/xdg/weston/weston.ini
+......
+clone-mode=1
+clone-connector-id=42
+......
+修改触摸事件，将触摸时间固定在 LVDS0 屏幕上，修改如下。LVDS1 作为主屏修改
+为 53) SOURCE_OUT="LVDS-2" ;;
+root@myd-jmx95-15x15-lpddr5:~# vi /usr/bin/setup-touch-clone
+......
+if [ "$CLONE_MODE" = "1" ] && [ -n "$CLONE_SRC" ] && [ "$CLONE_SRC" != "
+0" ]; then
+case "$CLONE_SRC" in
+42) SOURCE_OUT="LVDS-1" ;;
+*) SOURCE_OUT="LVDS-1" ;;
+esac
+......
+root@myd-jmx95-15x15-lpddr5:~# sync
+root@myd-jmx95-15x15-lpddr5:~# reboot -f
+修改上面相关配置后，重启系统后，LVDS 双屏就能同时显示，如图所示。并且点击
+任意一个屏幕都会同时进行相同的显示操作。
+
+图 4-15. 双路 LVDS 同时显示
+
+76
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.10.4. DSI 显示
+MYD-JMX95X 开发板提供一路 MIPI DSI 显示接口（J15），支持连接 MYIR 配套的
+MY-MIPI101C-V2 10.1 英寸电容触摸显示屏。开发板上配备 40-pin FPC 连接器 J1，用于
+连接显示屏的 MIPI DSI 显示接口；6-pin FPC 连接器 J3，用于连接显示屏的触摸接口，
+实现触摸数据传输；同时预留 30-pin FPC 连接器 2 作为扩展显示接口，可支持其他兼容
+显示模组的连接。用户完成显示排线和触摸排线连接后，即可实现高清图像显示及触摸交
+互功能，为工业控制、人机界面及智能终端等应用提供完善的显示解决方案。
+1). DSI 显示连接
+使用 30-pin FPC 同面排线 连接显示屏与开发板。连接时，请确保排线两端的方向
+正确：在显示屏接口端，排线蓝色补强板朝上插入连接器；在开发板接口端，排线蓝色补
+强板同样朝上插入连接器。确认排线完全插入并锁紧后，即可完成显示接口连接，具体连
+接方式如下图所示。
+
+图 4-16. DSI 显示连接图
+
+2). 显示测试
+由于开发板支持多种显示接口，不同显示屏对应的硬件配置存在差异，因此在使用
+MIPI DSI 显示屏之前，需要先切换到对应的设备树文件，使系统正确加载 DSI 显示控制
+器、面板驱动以及触摸设备相关配置。完成设备树切换并重启系统后，开发板即可正常识
+别并驱动 MIPI DSI 显示屏，实现图像显示和触摸功能。具体设备树切换方法请参考下文
+说明。
+ 切换设备树
+在系统上电启动时，快速按下 Enter 按键，进入 uboot 调试阶段，然后进行设备树切
+换，使用的设备树为 myd-jmx95-15x15-dsi-mipi101c.dtb，操作如下：
+u-boot=> setenv fdtfile myd-jmx95-15x15-dsi-mipi101c.dtb
+u-boot=> save
+save saveenv
+u-boot=> saveenv
+Saving Environment to MMC... Writing to redundant MMC(0)... OK
+u-boot=> printenv fdtfile
+fdtfile=myd-jmx95-15x15-dsi-mipi101c.dtb
+u-boot=> reset
+输入 reset 命令重新启动系统。
+77
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ 显示分辨率
+root@myd-jmx95-15x15-lpddr5:~# fbset
+mode "1200x1920"
+geometry 1200 1920 1200 1920 32
+timings 0 0 0 0 0 0 0
+rgba 8/16,8/8,8/0,0/0
+Endmode
+MIPI DSI 显示屏的分辨率为 1200x1920
+ LVGL 显示
+使用 MYD-JMX95X 开发板系统自带 myir_lvgl 的 lvgl 图形程序，可以测试分辨率是否
+够正常，运行操作如下：
+root@myd-jmx95-15x15-lpddr5:~# myir_lvgl -b wayland -W 1200 -H 1920
+
+图 4-17. LVGL demo 显示图
+
+78
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3). 触摸测试
+MY-MIPI101C-V2 的 10.1 寸显示屏接口包括 MIPI 接口和触摸接口，触摸测试操作如
+下：
+root@myd-jmx95-15x15-lpddr5:~# evtest
+No device specified, trying to scan all of /dev/input/event*
+Available devices:
+/dev/input/event0:
+scmi_dev.10
+/dev/input/event1:
+keys
+/dev/input/event2:
+Goodix Capacitive TouchScreen
+Select the device event number [0-2]: 2
+Input driver version is 1.0.1
+Input device ID: bus 0x18 vendor 0x416 product 0x38f version 0x1060
+Input device name: "Goodix Capacitive TouchScreen"
+Supported events:
+Event type 0 (EV_SYN)
+Event type 1 (EV_KEY)
+Event code 59 (KEY_F1)
+Event code 60 (KEY_F2)
+Event code 61 (KEY_F3)
+Event code 62 (KEY_F4)
+Event code 63 (KEY_F5)
+Event code 64 (KEY_F6)
+Event code 125 (KEY_LEFTMETA)
+Event code 330 (BTN_TOUCH)
+Event type 3 (EV_ABS)
+Event code 0 (ABS_X)
+Value 1199
+Min
+0
+Max
+1199
+Event code 1 (ABS_Y)
+Value 1874
+Min
+0
+Max
+1919
+Event code 47 (ABS_MT_SLOT)
+Value
+0
+Min
+0
+Max
+4
+Event code 48 (ABS_MT_TOUCH_MAJOR)
+Value
+0
+Min
+0
+Max
+255
+Event code 50 (ABS_MT_WIDTH_MAJOR)
+Value
+0
+Min
+0
+Max
+255
+Event code 53 (ABS_MT_POSITION_X)
+Value
+0
+Min
+0
+79
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+Max
+1199
+Event code 54 (ABS_MT_POSITION_Y)
+Value
+0
+Min
+0
+Max
+1919
+Event code 57 (ABS_MT_TRACKING_ID)
+Value
+0
+Min
+0
+Max
+65535
+Properties:
+Property type 1 (INPUT_PROP_DIRECT)
+Testing ... (interrupt to exit)
+Event: time 1781686176.052004, type 3 (EV_ABS), code 57 (ABS_MT_TRACKING_
+ID), value 4
+Event: time 1781686176.052004, type 3 (EV_ABS), code 53 (ABS_MT_POSITION_
+X), value 930
+Event: time 1781686176.052004, type 3 (EV_ABS), code 54 (ABS_MT_POSITION_
+Y), value 338
+Event: time 1781686176.052004, type 1 (EV_KEY), code 330 (BTN_TOUCH), value
+1
+Event: time 1781686176.052004, type 3 (EV_ABS), code 0 (ABS_X), value 930
+Event: time 1781686176.052004, type 3 (EV_ABS), code 1 (ABS_Y), value 338
+Event: time 1781686176.052004, -------------- SYN_REPORT -----------Event: time 1781686176.095393, type 3 (EV_ABS), code 57 (ABS_MT_TRACKING_
+ID), value -1
+Event: time 1781686176.095393, type 1 (EV_KEY), code 330 (BTN_TOUCH), value
+0
+Event: time 1781686176.095393, -------------- SYN_REPORT ------------
+
+80
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+4.10.5. 双通道 LVDS 大屏显示
+双通道 LVDS 显示子系统采用 M190ETN01.0 型 19 英寸高亮 LED 液晶显示模组，
+其物理分辨率为 1280×1024（XGA），支持双通道 LVDS 信号输入，适用于工业人机交
+互及高亮度显示场景。在实际硬件连接中，该屏幕通过 MYD-JMX95X 开发板上的 HD
+LVDS 接口（J12）实现显示数据的差分信号传输，同时通过 BACKLIGHT 接口（J13）
+完成背光电源供给与亮度控制功能。
+屏幕上的①处对应连接开发板的②处，注意红色线的连接箭头方向。屏幕上的④处连
+接开发板上的③处。连接如图所示：
+
+图 4-18. M190ETN01.0 型大屏接线图
+
+1). 切换设备树
+在系统上电启动时，快速按下 Enter 按键，进入 uboot 调试阶段，然后进行设备树切
+换，使用的设备树为 myd-jmx95-15x15-lvds-dual.dtb。
+u-boot=> setenv fdtfile myd-jmx95-15x15-lvds-dual.dtb
+u-boot=> save
+save saveenv
+u-boot=> saveenv
+Saving Environment to MMC... Writing to redundant MMC(0)... OK
+u-boot=> printenv fdtfile
+fdtfile=myd-jmx95-15x15-lvds-dual.dtb
+u-boot=> reset
+输入 reset 命令重新启动系统。
+81
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2). 查看分辨率
+root@myd-jmx95-15x15-lpddr5:~# fbset
+mode "1280x1024"
+geometry 1280 1024 1280 1024 32
+timings 0 0 0 0 0 0 0
+rgba 8/16,8/8,8/0,0/0
+Endmode
+双通道大屏的分辨率为 1280x1024。
+3). LVGL 显示
+使用 MYD-JMX95X 开发板系统自带 myir_lvgl 的 lvgl 图形程序，可以测试分辨率是否
+够正常，运行操作如下：
+root@myd-jmx95-15x15-lpddr5:~# myir_lvgl -b wayland -W 1280 -H 1024
+
+图 4-19. LVGL demo 显示图
+
+82
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+5. 外设通信测试
+MYD-JMX95X 开发板支持一路 RS232 接口，一路 RS485 接口，两路 CAN 总线接
+口。它们都位于 J34 接口上，对应的接口引脚如原理图 5-1 所示。
+
+图 5-1. J34 接口原理图
+
+注意：其中 1 引脚对应开发板 J34 接口上的“▲”图标对应的引脚。
+上面的接口原理图上有 RS232_TX2 和 RS232_RX2，但是根据 RS232 控制芯片
+（U57）原理图可知 RS232_TX2 和 RS232_RX2 为 DNP 是没有实现的接口。
+
+图 5-2. RS232 控制芯片原理图
+
+83
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+5.1. RS232
+本例程演示如何使用 RS232 发送和接收数据功能，RS232 接口在模块 J34 接口的 3
+引脚和 5 引脚。以下将使用两块相同的 MYD-JMX95X 开发板对接做 RS232 功能测试，硬
+件接口配置如下表：
+表 5-1. RS232 接口配置
+项目
+
+MYD-JMX95X
+J34 接口 3 引脚和 5 引脚
+RS232_RX——RS232_TX
+RS232_TX——RS232_RX
+/dev/ttyLP2
+uart_test
+
+接口
+接口连接
+设备节点
+测试软件
+
+将两块相同的开发板的 RS232_RX 接口和 RS232_TX 交叉相连接，连接如图所示：
+
+图 5-3. RS232 接口连接
+
+RS232 接口连接完成后，将一块开发板作为发送端，另一块开发板作为接收端，使用
+uart_test 测试程序来测试 RS232 的数据收发功能。
+RS232 测试最大波特率 2M。
+1). RS232 发送
+测试程序中会循环发送 17 个字节大小的数据。操作如下：
+root@myd-jmx95-15x15-lpddr5:~# uart_test -d /dev/ttyLP2 -b 115200 -m 1
+/dev/ttyLP2 SEND: 1234567890
+/dev/ttyLP2 SEND: 1234567890
+/dev/ttyLP2 SEND: 1234567890
+/dev/ttyLP2 SEND: 1234567890
+84
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+/dev/ttyLP2 SEND: 1234567890
+......
+ /dev/ttyLP2：RS232 设备文件
+ 115200：波特率大小
+ -m 1：发送模式
+1). RS232 接收
+root@myd-jmx95-15x15-lpddr5:~# uart_test -d /dev/ttyLP2 -b 115200
+/dev/ttyLP2 RECV[10]: 1234567890
+/dev/ttyLP2 RECV[10]: 1234567890
+/dev/ttyLP2 RECV[10]: 1234567890
+/dev/ttyLP2 RECV[10]: 1234567890
+/dev/ttyLP2 RECV[10]: 1234567890
+......
+
+85
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+5.2. RS485
+本例程演示如何使用 RS485 发送和接收数据功能，RS485 接口在模块 J34 接口的 9
+引脚和 11 引脚。以下将使用两块相同的 MYD-JMX95X 开发板对接做 RS485 功能测试，
+硬件接口配置如下表：
+表 5-2. RS485 接口配置
+项目
+
+MYD-JMX95X
+J34 接口 9 引脚和 11 引脚
+RS485_A——RS485_A
+RS485_B——RS485_B
+/dev/ttyLP5
+uart_test
+
+接口
+接口连接
+设备节点
+测试软件
+
+将两块相同的开发板的 RS485_A 接口相连接，RS485_B 接口相连接，连接如图所
+示：
+
+图 5-4. RS485 接口连接
+
+RS485 接口连接完成后，将一块开发板作为发送端，另一块开发板作为接收端，使用
+uart_test 测试程序来测试 RS485 的数据收发功能。
+RS485 测试最大波特率为 4M。
+1). RS485 发送
+测试程序中会循环发送 10 个字节大小的数据。操作如下：
+root@myd-jmx95-15x15-lpddr5:~# uart_test -d /dev/ttyLP5 -b 115200 -m 1
+/dev/ttyLP5 SEND: 1234567890
+/dev/ttyLP5 SEND: 1234567890
+/dev/ttyLP5 SEND: 1234567890
+/dev/ttyLP5 SEND: 1234567890
+86
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+......
+ /dev/ttyLP5：RS485 设备文件
+ 115200：波特率大小
+ -m 1：发送模式
+2). RS485 接收
+root@myd-jmx95-15x15-lpddr5:~# uart_test -d /dev/ttyLP5 -b 115200
+/dev/ttyLP5 RECV[10]: 1234567890
+/dev/ttyLP5 RECV[10]: 1234567890
+/dev/ttyLP5 RECV[10]: 1234567890
+/dev/ttyLP5 RECV[10]: 1234567890
+......
+
+87
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+5.3. CAN 总线
+CAN 总线有两种工作模式：经典 CAN（Classical CAN）和 CAN FD（CAN with
+Flexible Data-Rate）。经典 CAN 是最早的标准协议，数据段最大 8 字节，速率最高
+1Mbps，广泛用于传统汽车和工业控制场景；而 CAN FD 在此基础上扩展了功能，数据段
+可达 64 字节，并且在仲裁阶段保持与经典 CAN 一致的速率，在数据传输阶段可提升至
+数 Mbps，从而显著提高了带宽和效率，更适合大数据量和高性能的应用需求。
+本例程演示如何使用 CAN 总线发送和接收数据功能，CAN1 在模块 J34 接口的 19 引
+脚和 20 引脚，CAN2 在模块 J34 接口的 15 引脚和 17 引脚。以下将使用两块相同的
+MYD-JMX95X 开发板对接做 CAN 功能测试，硬件接口配置如下表：
+表 5-3. CAN 接口配置
+项目
+
+MYD-JMX95X
+CAN1 J34 接口 19 引脚和 20 引脚
+CAN2 J34 接口 15 引脚和 17 引脚
+CANH——CANH
+CANL——CANL
+CAN1:can1 CAN2:can0
+
+接口
+接口连接
+设备节点
+
+将两块相同的开发板的 CAN1 和 CAN2 对连，CANH 接口相连接，CANL 接口相连
+接，连接如图所示：
+
+图 5-5. CAN 接口连接
+
+CAN 接口连接完成后，将一块开发板作为发送端，另一块开发板作为接收端，使用
+candump 和 cansend 命令来进行数据的接收和发送。
+can 测试最大波特率为 5M。
+1). CAN1
+使用 cansend 发送 16 个字节的数据，操作如下：
+root@myd-jmx95-15x15-lpddr5:~# ip link set can0 down
+88
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+root@myd-jmx95-15x15-lpddr5:~# ip link set can0 type can bitrate 500000 dbitrate
+2000000 fd on
+root@myd-jmx95-15x15-lpddr5:~# ip link set can0 up
+root@myd-jmx95-15x15-lpddr5:~# cansend can0 123##1AABBCCDDEEFF00112233445566778899
+root@myd-jmx95-15x15-lpddr5:~# cansend can0 123##1AABBCCDDEEFF00112233445566778899
+root@myd-jmx95-15x15-lpddr5:~# cansend can0 123##1AABBCCDDEEFF00112233445566778899
+root@myd-jmx95-15x15-lpddr5:~# cansend can0 123##1AABBCCDDEEFF00112233445566778899
+root@myd-jmx95-15x15-lpddr5:~# cansend can0 123##1AABBCCDDEEFF00112233445566778899
+root@myd-jmx95-15x15-lpddr5:~# candump can0
+root@myd-jmx95-15x15-lpddr5:~# candump can0
+can0 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can0 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can0 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can0 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can0 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+ ip link set：修改网络接口的配置
+ can0：要配置的 CAN 接口名称
+ type can：指定该接口为 SocketCAN 类型的 CAN 接口
+ bitrate 500000：仲裁段比特率
+ dbitrate 2000000：数据段比特率
+ fd on：启用 CAN FD 模式
+注意：CAN FD 数据发送的格式：cansend <can_id>##<flags>{data}，flags 的常用
+值为 1。
+2). CAN2
+接收发送的 16 个字节的数据。操作如下：
+root@myd-jmx95-15x15-lpddr5:~# ip link set can1 down
+root@myd-jmx95-15x15-lpddr5:~# ip link set can1 type can bitrate 500000 dbitrate 2000000 fd on
+root@myd-jmx95-15x15-lpddr5:~# ip link set can1 up
+root@myd-jmx95-15x15-lpddr5:~# candump can1
+can1 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can1 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can1 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can1 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+can1 123 [16] AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99
+root@myd-jmx95-15x15-lpddr5:~# cansend can1 123##1AABBCCDDEEFF00112233445566778899
+89
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+root@myd-jmx95-15x15-lpddr5:~#
+45566778899
+root@myd-jmx95-15x15-lpddr5:~#
+45566778899
+root@myd-jmx95-15x15-lpddr5:~#
+45566778899
+root@myd-jmx95-15x15-lpddr5:~#
+45566778899
+
+软件评估指南
+
+cansend can1 123##1AABBCCDDEEFF001122334
+cansend can1 123##1AABBCCDDEEFF001122334
+cansend can1 123##1AABBCCDDEEFF001122334
+cansend can1 123##1AABBCCDDEEFF001122334
+
+90
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6. 网络与通信接口
+本章内容主要用于测试和评估网络设备，如以太网，Wi-Fi，移动网络（可选）的连
+接，配置以及使用。
+Linux 下网络配置的工具很多，常见的有 net-tools，iproute2，systemd-networkd，
+network manager 以及 connman 等，这些都可以在系统定制的时候根据实际需要进行选
+择。MYD-JMX95X 具有 2 路网络千兆端口 ETH0(J23)和 ETH1(J24)，对应的节点分别为
+eth0 和 eth1。如图所示，下面以 eth0 网口进行 IP 配置和 Mac 地址的修改。
+
+图 6-1. eth0 网口和 eth1 网口
+
+6.1. Ethernet
+6.1.1. 配置以太网 IP 地址
+1). 手动分配 IP 地址
+ 查看网口信息
+将网线的一端插在路由器，另一端插在 eth0 网口。先使用 ifconfig eth0 查看网口信
+息：
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.40.204 netmask 255.255.255.0 broadcast 192.168.40.255
+inet6 fe80::6442:a6ff:fe46:1a00 prefixlen 64 scopeid 0x20<link>
+ether 66:42:a6:46:1a:00 txqueuelen 1000 (Ethernet)
+RX packets 1129 bytes 140824 (137.5 KiB)
+91
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 48 bytes 6070 (5.9 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+ 此时 eth0 网口被自动分配了一个 IP 地址为：192.168.40.204。
+ 手动配置网口 IP 地址
+如果需要使用固定的网口 ip 地址，下面介绍给 eth0 手动配置 IP 地址，命令如下：
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0 192.168.40.199
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.40.199 netmask 255.255.255.0 broadcast 192.168.40.255
+inet6 fe80::6442:a6ff:fe46:1a00 prefixlen 64 scopeid 0x20<link>
+ether 66:42:a6:46:1a:00 txqueuelen 1000 (Ethernet)
+RX packets 1659 bytes 189227 (184.7 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 74 bytes 8478 (8.2 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+ 手动分配的 IP 地址为 192.168.40.199
+2). 自动分配 IP 地址
+下面介绍给 eth0 自动配置 IP 地址，命令如下：
+root@myd-jmx95-15x15-lpddr5:~# udhcpc -i eth0
+udhcpc: started, v1.37.0
+Dropped protocol specifier '.udhcpc' from 'eth0.udhcpc'. Using 'eth0' (ifindex=2).
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.40.204, server 192.168.40.1
+udhcpc: lease of 192.168.40.204 obtained from 192.168.40.1, lease time 6952
+/etc/udhcpc.d/50default: Adding DNS 192.168.40.1
+/etc/udhcpc.d/50default: Adding DNS 218.104.111.114
+Dropped protocol specifier '.udhcpc' from 'eth0.udhcpc'. Using 'eth0' (ifindex=2).
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.40.204 netmask 255.255.255.0 broadcast 192.168.40.255
+inet6 fe80::6442:a6ff:fe46:1a00 prefixlen 64 scopeid 0x20<link>
+ether 66:42:a6:46:1a:00 txqueuelen 1000 (Ethernet)
+RX packets 1976 bytes 214831 (209.7 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 100 bytes 11550 (11.2 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+ 自动配置的 IP 地址为 192.168.40.204
+
+92
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.1.2. 修改 Mac 地址
+手动修改 Mac 地址为 00:0C:29:36:97:20，命令如下：
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0 down
+[ 1539.676281] fsl_enetc4 0001:00:00.0 eth0: Link is Down
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0 hw ether 00:0C:29:36:97:20
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0 up
+[ 1555.513304] fsl_enetc4 0001:00:00.0 eth0: PHY [0002:01:00.0:05] driver [RTL821
+1F Gigabit Ethernet] (irq=POLL)
+[ 1555.523726] fsl_enetc4 0001:00:00.0 eth0: configuring for phy/rgmii-id link mode
+root@myd-jmx95-15x15-lpddr5:~# [ 1558.624516] fsl_enetc4 0001:00:00.0 eth0: Link
+is Up - 1Gbps/Full - flow control rx/tx
+root@myd-jmx95-15x15-lpddr5:~# ifconfig eth0
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.40.204 netmask 255.255.255.0 broadcast 192.168.40.255
+inet6 fe80::20c:29ff:fe36:9720 prefixlen 64 scopeid 0x20<link>
+ether 00:0c:29:36:97:20 txqueuelen 1000 (Ethernet)
+RX packets 2395 bytes 249263 (243.4 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 164 bytes 18754 (18.3 KiB)
+TX errors 0 dropped 7 overruns 0 carrier 0 collisions 0
+或者使用 fw_setenv ethaddr 'xxx'和 fw_setenv eth1addr 'xxx'来设置对应的 mac 地
+址，其中 ethaddr 对应 eth0 网口节点，eth1addr 对应 eth1 网口节点。操作如下：
+root@myd-jmx95-15x15-lpddr5:~# fw_setenv ethaddr '00:0C:29:36:97:20'
+root@myd-jmx95-15x15-lpddr5:~# fw_setenv eth1addr '00:0C:29:36:97:21'
+设置成功后重启开发板。
+root@myd-jmx95-15x15-lpddr5:~# ifconfig
+eth0: flags=4099<UP,BROADCAST,MULTICAST> mtu 1500
+ether 00:0c:29:36:97:20 txqueuelen 1000 (Ethernet)
+RX packets 0 bytes 0 (0.0 B)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 0 bytes 0 (0.0 B)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+eth1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.40.203 netmask 255.255.255.0 broadcast 192.168.40.255
+inet6 fe80::20c:29ff:fe36:9721 prefixlen 64 scopeid 0x20<link>
+ether 00:0c:29:36:97:21 txqueuelen 1000 (Ethernet)
+RX packets 1672 bytes 231742 (226.3 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 117 bytes 10514 (10.2 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+
+93
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.1.3. 永久配置静态 IP 地址
+用户要求固定网络节点的 IP 地址，需要添加一个网络配置文件。下面以修改 eth0 为
+例，操作如下：
+root@myd-jmx95-15x15-lpddr5:/etc/systemd/network# cd
+root@myd-jmx95-15x15-lpddr5:~# cd /etc/systemd/network
+root@myd-jmx95-15x15-lpddr5:/etc/systemd/network# vi 10-static-eth0.network
+[Match]
+Name=eth0
+[Network]
+Address=192.168.100.10/24
+Gateway=192.168.100.1
+DNS=114.114.114.114
+上面的配置内容给 eth0 节点设置了一个 192.168.100.10 的 IP 地址，重启网络服务或
+者重启开发板后即生效。
+root@myd-jmx95-15x15-lpddr5:/etc/systemd/network# systemctl restart systemd-netwo
+rkd
+root@myd-jmx95-15x15-lpddr5:/etc/systemd/network# ifconfig eth0
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.100.10 netmask 255.255.255.0 broadcast 192.168.100.255
+inet6 fe80::282c:c7ff:fe8b:ef0e prefixlen 64 scopeid 0x20<link>
+ether 2a:2c:c7:8b:ef:0e txqueuelen 1000 (Ethernet)
+RX packets 3776 bytes 514196 (502.1 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 229 bytes 15291 (14.9 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+给 eth1 节点也可以使用上述同样的方法配置。
+
+94
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.1.4. 网络性能测试
+iperf3 是一个用于在 IP 网络上主动测量最大可实现带宽的开源工具，支持多种协议
+（如 TCP、UDP 和 SCTP）以及 IPv4 和 IPv6 地址类型。它可以根据需要调节测试时
+间、缓冲区大小、传输协议等参数，广泛应用于网络性能测试和分析。iperf3 支持服务端
+和客户端两种运行模式，能够用于测试 TCP 模式下的网络带宽、TCP 窗口值、重传概率
+等指标，也可以用于测试在指定 UDP 带宽下的丢包率、延迟和抖动情况。
+在测试环境中，建议将开发主机配置为 iperf3 服务端，嵌入式开发板作为客户端。
+MYD-JMX95X 开发板具备两个千兆网口（eth0 和 eth1），下面以 eth0 为例。将 eth0 网
+口接入千兆交换机上，将主机 IP 设置为 192.168.40.8，使用 udhcpc 自动获取开发板网口
+eth0 的 IP，并使用 ping 命令验证两者之间的网络连通性。
+测试时，可在主机中运行 iperf3 -s 启动服务端监听。在开发板端，使用 iperf3 相关命
+令发起 TCP 带宽测试和 UDP 模式下的带宽与丢包率测试。测试结果可反映开发板网卡
+在不同协议下的实际网络性能，为优化网络通信提供参考依据。
+1). 测试 TCP 性能
+ 服务端（192.168.40.8）
+服务器上 iperf 使用-s 参数表示工作在服务端模式。
+服务端（192.168.40.21）
+myir@system8:~$ iperf3 -s
+----------------------------------------------------------Server listening on 5201
+----------------------------------------------------------- 客户端（192.168.40.212）
+开发板上运行的 iperf3 程序工作在客户端，TCP 模式，其中参数说明如下：
+ -c 192.168.40.8：工作在客户端，连接服务端 192.168.40.8
+ -i 1：测试结果报告时间间隔为 1 秒
+ -t 10：总测试时长为 10 秒
+root@myd-jmx95-15x15-lpddr5:~# iperf3 -c 192.168.40.8 -i 1 -t 10
+Connecting to host 192.168.40.8, port 5201
+[ 5] local 192.168.40.212 port 56132 connected to 192.168.40.8 port 5201
+[ ID] Interval
+Transfer
+Bitrate
+Retr Cwnd
+[ 5]
+0.00-1.00 sec
+114 MBytes
+955 Mbits/sec
+0
+496 KBytes
+[ 5]
+1.00-2.00 sec
+113 MBytes
+945 Mbits/sec
+0
+583 KBytes
+[ 5]
+2.00-3.00 sec
+112 MBytes
+941 Mbits/sec
+0
+642 KBytes
+[ 5]
+3.00-4.00 sec
+112 MBytes
+940 Mbits/sec
+0
+675 KBytes
+[ 5]
+4.00-5.00 sec
+113 MBytes
+947 Mbits/sec
+0
+707 KBytes
+[ 5]
+5.00-6.00 sec
+112 MBytes
+938 Mbits/sec
+0
+707 KBytes
+[ 5]
+6.00-7.00 sec
+112 MBytes
+936 Mbits/sec
+0
+742 KBytes
+[ 5]
+7.00-8.00 sec
+113 MBytes
+946 Mbits/sec
+0
+782 KBytes
+[ 5]
+8.00-9.00 sec
+112 MBytes
+942 Mbits/sec
+0
+820 KBytes
+[ 5]
+9.00-10.00 sec 112 MBytes
+936 Mbits/sec
+0
+820 KBytes
+95
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+[
+[
+[
+
+- - - - - - - - - - - - - - - - - - - - - - - ID] Interval
+Transfer
+Bitrate
+Retr
+5]
+0.00-10.00 sec 1.10 GBytes
+942 Mbits/sec
+0
+5]
+0.00-10.04 sec 1.09 GBytes
+936 Mbits/sec
+
+软件评估指南
+
+sender
+receiver
+
+iperf Done.
+服务端经过 10 秒之后测试结束并显示上面的测试结果。
+myir@system21:~$ iperf3 -s
+----------------------------------------------------------Server listening on 5201
+----------------------------------------------------------Accepted connection from 192.168.40.212, port 56130
+[ 5] local 192.168.40.8 port 5201 connected to 192.168.40.212 port 56132
+[ ID] Interval
+Transfer
+Bitrate
+[ 5]
+0.00-1.00 sec
+108 MBytes
+900 Mbits/sec
+[ 5]
+1.00-2.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+2.00-3.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+3.00-4.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+4.00-5.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+5.00-6.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+6.00-7.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+7.00-8.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+8.00-9.00 sec
+112 MBytes
+940 Mbits/sec
+[ 5]
+9.00-10.00 sec 112 MBytes
+940 Mbits/sec
+[ 5] 10.00-10.04 sec 4.88 MBytes
+939 Mbits/sec
+- - - - - - - - - - - - - - - - - - - - - - - - [ ID] Interval
+Transfer
+Bitrate
+[ 5]
+0.00-10.04 sec 1.09 GBytes
+936 Mbits/sec
+receiver
+2). 测试 UDP 性能
+ 服务端（192.168.40.8)
+服务器上继续运行 iperf3 使用-s 参数表示工作在服务端模式。
+服务端（192.168.40.8）
+myir@system8:~$ iperf3 -s
+----------------------------------------------------------Server listening on 5201
+----------------------------------------------------------- 客户端（192.168.40.212）
+设备上 iperf3 工作在客户端，UDP 模式，其中参数说明如下：
+
+
+
+
+
+
+-u：工作在 UDP 模式
+-c 192.168.40.8：工作在客户端，连接服务端 192.168.40.8
+-i 1：测试结果报告时间间隔为 1 秒
+-t 10：总测试时长为 10 秒
+-b 1000M：设定 UDP 传输带宽为 1000Mbps.
+96
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+root@myd-jmx95-15x15-lpddr5:~# iperf3 -c 192.168.40.8 -u -i 1 -t 10 -b 1000M
+Connecting to host 192.168.40.8, port 5201
+[ 5] local 192.168.40.212 port 40165 connected to 192.168.40.8 port 5201
+[ ID] Interval
+Transfer
+Bitrate
+Total Datagrams
+[ 5]
+0.00-1.00 sec
+119 MBytes 1000 Mbits/sec 86337
+[ 5]
+1.00-2.00 sec
+119 MBytes 1000 Mbits/sec 86403
+[ 5]
+2.00-3.00 sec
+119 MBytes 1000 Mbits/sec 86333
+[ 5]
+3.00-4.00 sec
+119 MBytes 1.00 Gbits/sec 86323
+[ 5]
+4.00-5.00 sec
+119 MBytes 1000 Mbits/sec 86330
+[ 5]
+5.00-6.00 sec
+119 MBytes 1000 Mbits/sec 86320
+[ 5]
+6.00-7.00 sec
+119 MBytes 1000 Mbits/sec 86323
+[ 5]
+7.00-8.00 sec
+119 MBytes 1.00 Gbits/sec 86332
+[ 5]
+8.00-9.00 sec
+119 MBytes 1000 Mbits/sec 86323
+[ 5]
+9.00-10.00 sec 119 MBytes
+999 Mbits/sec 86322
+- - - - - - - - - - - - - - - - - - - - - - - - [ ID] Interval
+Transfer
+Bitrate
+Jitter
+Lost/Total Datagrams
+[ 5]
+0.00-10.00 sec 1.16 GBytes 1000 Mbits/sec 0.000 ms 0/863346 (0%)
+sender
+[ 5]
+0.00-10.05 sec 997 MBytes
+833 Mbits/sec 0.016 ms 0/859978 (0%)
+receiver
+iperf Done.
+客户端经过 10 秒之后测试结束并显示上面的测试结果，表明 UDP 在指定带宽为 100
+0Mbps 时发送端未丢失数据。
+同时服务端也显示测试结果如下，然后继续监听 5201 端口等待客户端连接：
+myir@system8:~$ iperf3 -s
+----------------------------------------------------------Server listening on 5201
+----------------------------------------------------------Accepted connection from 192.168.40.212, port 45100
+[ 5] local 192.168.40.8 port 5201 connected to 192.168.40.212 port 40165
+[ ID] Interval
+Transfer
+Bitrate
+Jitter
+Lost/Total Datagrams
+[ 5]
+0.00-1.00 sec 95.8 MBytes
+803 Mbits/sec 0.249 ms 9472/78875 (12
+%)
+[ 5]
+1.00-2.00 sec
+100 MBytes
+841 Mbits/sec 0.134 ms 13848/86393 (1
+6%)
+[ 5]
+2.00-3.00 sec 98.8 MBytes
+830 Mbits/sec 0.016 ms 14832/86413 (1
+7%)
+[ 5]
+3.00-4.00 sec 98.2 MBytes
+824 Mbits/sec 0.010 ms 15228/86341 (1
+8%)
+[ 5]
+4.00-5.00 sec 98.9 MBytes
+830 Mbits/sec 0.014 ms 14701/86326 (1
+7%)
+[ 5]
+5.00-6.00 sec 96.6 MBytes
+810 Mbits/sec 0.008 ms 16390/86317 (1
+9%)
+[ 5]
+6.00-7.00 sec 99.6 MBytes
+836 Mbits/sec 0.026 ms 14144/86305 (1
+6%)
+97
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+[ 5]
+5%)
+[ 5]
+4%)
+[ 5]
+5%)
+[ 5]
+
+软件评估指南
+
+7.00-8.00
+
+sec
+
+101 MBytes
+
+846 Mbits/sec
+
+0.027 ms
+
+13365/86360 (1
+
+8.00-9.00
+
+sec
+
+102 MBytes
+
+856 Mbits/sec
+
+0.009 ms
+
+12435/86326 (1
+
+9.00-10.00 sec
+
+101 MBytes
+
+849 Mbits/sec
+
+0.027 ms
+
+13011/86336 (1
+
+10.00-10.05 sec 4.74 MBytes
+
+860 Mbits/sec 0.016 ms 554/3986 (14%)
+
+- - - - - - - - - - - - - - - - - - - - - - - - [ ID] Interval
+Transfer
+Bitrate
+Jitter
+Lost/Total Datagrams
+[ 5]
+0.00-10.05 sec 997 MBytes
+833 Mbits/sec 0.016 ms 137980/859978
+(16%) receiver
+iperf3 在测试的过程中还有很多参数可以配置，用户可以根据实际应用需要进行有针
+对性的调整测试。比如可以增大-t 参数的值进行长时间压力测试，或者指定-P 参数进行多
+个连接并发的压力测试等。关于 iperf3 测试的更多信息请参考：https://iperf.fr/iperfdoc.php#3doc
+
+98
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.2. 4G/5G 模块
+Linux 设备也可以外接 4G 或者 5G 模块来拨号上网，MYD-JMX95X 开发板使用的
+5G 模块型号为 RM500Q-CN，使用的 4G 模块型号为 EM05-CE，用户可以根据需求自行
+选择 4G/5G 模块。下面简单的进行 5G 模块的测试。
+本章的测试需要接入 SIM 卡和 4G/5G 模块，需要注意 SIM 卡插入时需要将缺口处向
+外，接入方法如下图所示。
+
+图 6-2. SIM 卡接入图
+
+图 6-3. 模块接入图
+
+下面以 5G 模块 RM500Q-CN 为例进行测试。
+1). 查看 VID 和 PID
+root@myd-jmx95-15x15-lpddr5:~# lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 0424:2744 Microchip Technology, Inc. (formerly SMSC) Hu
+b
+Bus 001 Device 003: ID 0424:2740 Microchip Technology, Inc. (formerly SMSC) Hu
+b Controller
+Bus 001 Device 004: ID 2c7c:0800 Quectel Wireless Solutions Co., Ltd. RM500QCN
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+99
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+Bus 002 Device 002: ID 0424:5744 Microchip Technology, Inc. (formerly SMSC) Hu
+b
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+ 2c7c:0800：RM500Q-CN 的 VID 为 2c7c 和 PID 为 0800。
+2). 查看 kernel 识别模块
+如果 kernel 增加了此模块的 VID 和 PID 配置，那么会生成/dev/ttyUSB*的节点：
+root@myd-jmx95-15x15-lpddr5:~# ls -l /dev/ttyUSB*
+crw-rw---- 1 root dialout 188, 0 Jun 18 10:32 /dev/ttyUSB0
+crw-rw---- 1 root dialout 188, 1 Jun 18 10:32 /dev/ttyUSB1
+crw-rw---- 1 root dialout 188, 2 Jun 18 10:32 /dev/ttyUSB2
+crw-rw---- 1 root dialout 188, 3 Jun 18 10:32 /dev/ttyUSB3
+ /dev/ttyUSB0：DM（Diagnostic）诊断口
+ /dev/ttyUSB1：NMEA/GNSS 输出口
+ /dev/ttyUSB2：AT 命令口
+ /dev/ttyUSB3：Modem 数据口
+3). 使用 AT 指令测试
+使用 AT 指令可以方便的来查询信号强度，是否插入 SIM 卡，SIM 卡当前是否搜索
+到运营商，也可以用 AT 来打电话测试下当前卡功能。 这里进行 AT 通讯还需要知道哪
+个设备是通讯口，这里需要查询模块文件，RM500Q-CN 采用 ttyUSB2 进行 AT 通讯。
+这里采用 microcom 举例，也可以用 minicom。进入命令行后输入没显示则需要输入
+ATE1 打开回显。如：microcom /dev/ttyUSB2 进入模式 ctrl+x 退出。
+root@myd-jmx95-15x15-lpddr5:~# microcom /dev/ttyUSB2
+at
+OK
+ 查看目前工作的卡槽
+at+quimslot?
++QUIMSLOT: 1
+OK
+目前使用的 SIM1 卡槽，需将电话卡插入 SIM1 卡槽中进行测试。
+ 查询卡是否识别
+at+cpin?
++CPIN: READY
+OK
+ 查看信号质量
+at+csq
++csq: 29,99
+
+100
+
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+OK
+24,99: 其中 24 是信号质量，这个数字应在 0 到 31 之间(为 99 时表示无信号），
+数值越大表明信号质量越好。
+CPIN:READY : READY 代表就绪。
+ 查询运营商
+at+cops?
++COPS: 0,0,"CHN-UNICOM",7
+OK
+ 0：当前注册状态：已注册（本地网络）
+ 2：网络名称显示格式：长格式字母（LONG ALPHANUMERIC）
+ "CHN-UNICOM"：运营商名称：中国联通
+ 7 ：网络接入技术，7 对应 LTE / 4G
+ 拨号测试
+使用 quectel-CM 脚本进行拨号，会获取到一个 IP 地址，然后进行网络测试。
+root@myd-jmx95-15x15-lpddr5:~# quectel-CM &
+[1] 1592
+root@myd-jmx95-15x15-lpddr5:~# [06-18_11:23:12:463] QConnectManager_Linux_V1.
+6.5
+[06-18_11:23:12:467] Find /sys/bus/usb/devices/1-1.4 idVendor=0x2c7c idProduct=0x8
+00, bus=0x001, dev=0x005
+[06-18_11:23:12:468] Auto find qmichannel = /dev/cdc-wdm0
+[06-18_11:23:12:468] Auto find usbnet_adapter = wwan0
+[06-18_11:23:12:468] netcard driver = qmi_wwan, driver version = 6.12.49-lts-next-g
+bf3cf0324593
+[06-18_11:23:12:468] Modem works in QMI mode
+[06-18_11:23:12:483] /proc/918/fd/7 -> /dev/cdc-wdm0
+[06-18_11:23:12:483] /proc/918/exe -> /usr/libexec/qmi-proxy
+[06-18_11:23:14:490] cdc_wdm_fd = 7
+[06-18_11:23:14:581] Get clientWDS = 1
+[06-18_11:23:14:613] Get clientDMS = 1
+[06-18_11:23:14:645] Get clientNAS = 4
+[06-18_11:23:14:677] Get clientUIM = 1
+[06-18_11:23:14:709] Get clientWDA = 1
+[06-18_11:23:14:773] requestBaseBandVersion RM500QCNAAR13A04M4G
+[06-18_11:23:14:933] requestGetSIMStatus SIMStatus: SIM_READY
+[06-18_11:23:14:997] requestGetProfile[pdp:1 index:1] 3GNET///0/IPV4V6
+[06-18_11:23:15:029] requestRegistrationState2 MCC: 460, MNC: 1, PS: Attached,
+DataCap: LTE
+[06-18_11:23:15:061] requestQueryDataCall IPv4ConnectionStatus: DISCONNECTED
+[06-18_11:23:15:062] ip addr flush dev wwan0
+[06-18_11:23:15:091] ip link set dev wwan0 down
+101
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[06-18_11:23:15:158] requestSetupDataCall WdsConnectionIPv4Handle: 0xb03fcdb0
+[06-18_11:23:15:286] change mtu 1500 -> 1400
+[06-18_11:23:15:286] ip link set dev wwan0 up
+[06-18_11:23:15:305] busybox udhcpc -f -n -q -t 5 -i wwan0
+udhcpc: started, v1.37.0
+Dropped protocol specifier '.udhcpc' from 'wwan0.udhcpc'. Using 'wwan0' (ifindex=6).
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.60.23.74, server 10.60.23.73
+udhcpc: lease of 10.60.23.74 obtained from 10.60.23.73, lease time 7200
+[06-18_11:23:15:573] /etc/udhcpc.d/50default: Adding DNS 218.104.111.122
+[06-18_11:23:15:573] /etc/udhcpc.d/50default: Adding DNS 218.106.127.114
+Dropped protocol specifier '.udhcpc' from 'wwan0.udhcpc'. Using 'wwan0' (ifindex=6).
+root@myd-jmx95-15x15-lpddr5:~# ifconfig wwan0
+wwan0: flags=4305<UP,POINTOPOINT,RUNNING,NOARP,MULTICAST> mtu 1400
+inet 10.60.23.74 netmask 255.255.255.252 destination 10.60.23.74
+inet6 fe80::fd66:ad20:c7b7:8180 prefixlen 64 scopeid 0x20<link>
+unspec 00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00 txqueuelen 1000
+(UNSPEC)
+RX packets 5 bytes 824 (824.0 B)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 15 bytes 1428 (1.3 KiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+root@myd-jmx95-15x15-lpddr5:~# ping -I wwan0 www.baidu.com
+PING www.a.shifen.com (153.3.238.127) from 10.60.23.74 wwan0: 56(84) bytes of
+data.
+64 bytes from 153.3.238.127: icmp_seq=2 ttl=54 time=29.7 ms
+64 bytes from 153.3.238.127: icmp_seq=3 ttl=54 time=26.5 ms
+64 bytes from 153.3.238.127: icmp_seq=4 ttl=54 time=28.4 ms
+64 bytes from 153.3.238.127: icmp_seq=5 ttl=54 time=27.4 ms
+^C
+--- www.a.shifen.com ping statistics --5 packets transmitted, 4 received, 20% packet loss, time 4012ms
+rtt min/avg/max/mdev = 26.472/28.002/29.740/1.212 ms
+ 切换卡槽
+上面使用的为 SIM1 卡槽，现在切换到 SIM2 卡槽进行测试。
+at+quimslot=2
+OK
++CPIN: NOT READY
++CPIN: READY
++QUSIM: 1
++QIND: SMS DONE
+102
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ATE0
+OK
+OK
++CPMS: "ME",8,127,"ME",8,127,"ME",8,127
+OK
++CCLK: "26/06/18,05:53:31+32"
+OK
+at+quimslot?
++QUIMSLOT: 2
+OK
+at+cpin?
++CPIN: READY
+OK
+at+csq
++csq: 24,99
+OK
+at+cops?
++COPS: 0,0,"CHN-UNICOM",7
+OK
+ 切换卡槽后拨号测试
+root@myd-jmx95-15x15-lpddr5:~# quectel-CM &
+[1] 1040
+root@myd-jmx95-15x15-lpddr5:~# [06-18_12:03:34:339] QConnectManager_Linux_V1.
+6.5
+[06-18_12:03:34:342] Find /sys/bus/usb/devices/1-1.4 idVendor=0x2c7c idProduct=0x8
+00, bus=0x001, dev=0x004
+[06-18_12:03:34:343] Auto find qmichannel = /dev/cdc-wdm0
+[06-18_12:03:34:343] Auto find usbnet_adapter = wwan0
+[06-18_12:03:34:343] netcard driver = qmi_wwan, driver version = 6.12.49-lts-next-g
+bf3cf0324593
+[06-18_12:03:34:343] Modem works in QMI mode
+[06-18_12:03:34:356] /proc/817/fd/7 -> /dev/cdc-wdm0
+[06-18_12:03:34:356] /proc/817/exe -> /usr/libexec/qmi-proxy
+[06-18_12:03:36:367] cdc_wdm_fd = 7
+[06-18_12:03:36:513] Get clientWDS = 1
+[06-18_12:03:36:545] Get clientDMS = 1
+[06-18_12:03:36:577] Get clientNAS = 4
+[06-18_12:03:36:609] Get clientUIM = 1
+[06-18_12:03:36:641] Get clientWDA = 1
+103
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[06-18_12:03:36:673] requestBaseBandVersion RM500QCNAAR13A04M4G
+[06-18_12:03:36:801] requestGetSIMStatus SIMStatus: SIM_READY
+[06-18_12:03:36:865] requestGetProfile[pdp:1 index:1] 3GNET///0/IPV4V6
+[06-18_12:03:36:897] requestRegistrationState2 MCC: 460, MNC: 1, PS: Attached,
+DataCap: LTE
+[06-18_12:03:36:929] requestQueryDataCall IPv4ConnectionStatus: DISCONNECTED
+[06-18_12:03:36:929] ip addr flush dev wwan0
+[06-18_12:03:36:957] ip link set dev wwan0 down
+[06-18_12:03:37:025] requestSetupDataCall WdsConnectionIPv4Handle: 0xb4401b10
+[06-18_12:03:37:153] change mtu 1500 -> 1400
+[06-18_12:03:37:153] ip link set dev wwan0 up
+[06-18_12:03:37:170] busybox udhcpc -f -n -q -t 5 -i wwan0
+udhcpc: started, v1.37.0
+Dropped protocol specifier '.udhcpc' from 'wwan0.udhcpc'. Using 'wwan0' (ifindex=6).
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.64.251.201, server 10.64.251.202
+udhcpc: lease of 10.64.251.201 obtained from 10.64.251.202, lease time 7200
+[06-18_12:03:37:390] /etc/udhcpc.d/50default: Adding DNS 218.104.111.122
+[06-18_12:03:37:390] /etc/udhcpc.d/50default: Adding DNS 218.106.127.114
+Dropped protocol specifier '.udhcpc' from 'wwan0.udhcpc'. Using 'wwan0' (ifindex=6).
+root@myd-jmx95-15x15-lpddr5:~# ifconfig wwan0
+wwan0: flags=4305<UP,POINTOPOINT,RUNNING,NOARP,MULTICAST> mtu 1400
+inet 10.64.251.201 netmask 255.255.255.252 destination 10.64.251.201
+inet6 fe80::b387:aa5f:942b:a043 prefixlen 64 scopeid 0x20<link>
+unspec 00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00 txqueuelen 1000
+(UNSPEC)
+RX packets 2 bytes 612 (612.0 B)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 8 bytes 992 (992.0 B)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+root@myd-jmx95-15x15-lpddr5:~# ping -I wwan0 www.baidu.com
+PING www.a.shifen.com (153.3.238.127) from 10.64.251.201 wwan0: 56(84) bytes o
+f data.
+64 bytes from 153.3.238.127: icmp_seq=2 ttl=53 time=32.8 ms
+64 bytes from 153.3.238.127: icmp_seq=3 ttl=53 time=26.3 ms
+64 bytes from 153.3.238.127: icmp_seq=4 ttl=53 time=28.4 ms
+64 bytes from 153.3.238.127: icmp_seq=5 ttl=53 time=36.6 ms
+^C
+--- www.a.shifen.com ping statistics --5 packets transmitted, 4 received, 20% packet loss, time 4006ms
+rtt min/avg/max/mdev = 26.329/31.048/36.574/3.962 ms
+
+104
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.3. WIFI 和蓝牙模块
+MYD-JMX95X 开发板使用 wifi 蓝牙模块芯片为 AW-CM276NF，是一款高性能无线通
+信模块，基于 NXP（原 Marvell）88W8997 芯片设计，集成双频 Wi-Fi 和 Bluetooth 功
+能。该模块支持 IEEE 802.11a/b/g/n/ac 无线协议，可工作于 2.4GHz 和 5GHz 频段，并
+支持 2×2 MIMO 技术，提供高速稳定的无线网络连接。同时集成 Bluetooth 5.0 功能，满
+足无线数据传输和设备互联需求，具有功耗低、性能稳定、兼容性强等特点。
+在使用 WIFI 和蓝牙功能前需要连接好天线，需要使用连接线将核心板 MYC-JMX95X
+上的模块的两个天线接口与底板上的天线接口连接（J19 J36 J38）任选两个连接，并连接
+对应接口的天线。连接如下图所示：
+
+图 6-4. Wifi 蓝牙天线连接图
+
+105
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.3.1. WIFI 功能
+本节主要介绍 Linux 下 Wi-Fi 的配置和使用，通常 Wi-Fi 模块可以支持两种工作模
+式，分别是 STA 模式和 AP 模式，有些设备还支持 STA 和 AP 模式同时工作。STA 模式
+允许设备连接外部 Wi-Fi 热点，AP 模式将设备变成 Wi-Fi 热点，供其它设备连接。测试时
+需要接上天线。
+1). STA 模式
+ 连接 wifi 热点
+MYD-JMX95X 系统提供了 ifup_wifi_sta 这个脚本文件来使用 STA 模式连接热点。
+root@myd-jmx95-15x15-lpddr5:~# ifup_wifi_sta -ssid TP-LINK_5G_9335 -passwd myir@1601
+SSID:TP-LINK_5G_9335 PASSWD:myir@1601 DRIVER:nl80211
+udhcpc: no process found
+wpa_supplicant: no process found
+hostapd: no process found
+udhcpd: no process found
+ls: cannot access '/sys/class/rfkill/': No such file or directory
+[ 124.721377] wlan: wlan0 START SCAN
+[ 129.057476] wlan: SCAN COMPLETED: scanned AP count=22
+[ 129.071959] wlan: HostMlme wlan0 send auth to bssid 04:XX:XX:XX:93:3a
+[ 129.082433] wlan0:
+[ 129.082447] wlan: HostMlme Auth received from 04:XX:XX:XX:93:3a
+[ 129.124134] wlan: HostMlme wlan0 Connected to bssid 04:XX:XX:XX:93:3a succ
+essfully
+[ 129.137188] wlan0:
+[ 129.137207] wlan: Send EAPOL pkt to 04:XX:XX:XX:93:3a
+[ 129.147928] wlan0:
+[ 129.147942] wlan: Send EAPOL pkt to 04:XX:XX:XX:93:3a
+[ 129.157021] woal_cfg80211_set_rekey_data return: gtk_rekey_offload is DISABLE
+udhcpc: started, v1.37.0
+Dropped protocol specifier '.udhcpc' from 'wlan0.udhcpc'. Using 'wlan0' (ifindex=6).
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.70.5, server 192.168.70.1
+udhcpc: lease of 192.168.70.5 obtained from 192.168.70.1, lease time 120
+/etc/udhcpc.d/50default: Adding DNS 192.168.70.1
+Dropped protocol specifier '.udhcpc' from 'wlan0.udhcpc'. Using 'wlan0' (ifindex=6).
+oot@myd-jmx95-15x15-lpddr5:~# ifconfig wlan0
+wlan0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.70.5 netmask 255.255.255.0 broadcast 192.168.70.255
+inet6 fe80::9274:aeff:fed2:be7c prefixlen 64 scopeid 0x20<link>
+ether 90:74:ae:d2:be:7c txqueuelen 1000 (Ethernet)
+RX packets 59504 bytes 2745742 (2.6 MiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 143111 bytes 213106733 (203.2 MiB)
+TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0
+106
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ -ssid：热点名称
+ -passwd：热点密码
+连接热点完成后，可以测试一下 wifi 的信号强度和速率。
+ 信号测试
+测试信号强度命令如下：
+root@myd-jmx95-15x15-lpddr5:~# iw dev wlan0 link
+Connected to 04:f9:f8:e4:93:3a (on wlan0)
+SSID: TP-LINK_5G_9335
+freq: 5765.0
+RX: 2753651 bytes (59585 packets)
+TX: 213109905 bytes (143143 packets)
+signal: -18 dBm
+rx bitrate: 6.0 MBit/s
+tx bitrate: 1200.9 MBit/s 80MHz HE-MCS 11 HE-NSS 2 HE-GI 0 HE-DCM
+0
+bss flags:
+dtim period: 1
+beacon int: 100
+ 速率测试
+为评估开发板 Wi-Fi 接口的实际吞吐性能，搭建如下测试环境：待测开发板以 STA
+（Station）模式 接入路由器 Wi-Fi 热点，PC 主机通过千兆以太网线连接至路由器的
+LAN 口。测试工具采用 iperf3，以 PC 端作为 服务端（Server），开发板作为 客户端
+（Client），进行上下行双向带宽测试，以验证无线链路在典型应用场景下的实际传输速
+率。
+PC 端的 IP 地址为 192.168.70.4，使用 iperf3 命令测试结果如下：
+root@myd-jmx95-15x15-lpddr5:~# iperf3 -c 192.168.70.4
+Connecting to host 192.168.70.4, port 5201
+[ 5] local 192.168.70.5 port 41210 connected to 192.168.70.4 port 5201
+[ ID] Interval
+Transfer
+Bitrate
+Retr Cwnd
+[ 5]
+0.00-1.00 sec 18.6 MBytes
+156 Mbits/sec
+0
+104 KBytes
+[ 5]
+1.00-2.00 sec 19.9 MBytes
+167 Mbits/sec
+0
+104 KBytes
+[ 5]
+2.00-3.00 sec 19.8 MBytes
+166 Mbits/sec
+0
+104 KBytes
+[ 5]
+3.00-4.00 sec 19.6 MBytes
+165 Mbits/sec
+0
+104 KBytes
+[ 5]
+4.00-5.00 sec 20.2 MBytes
+170 Mbits/sec
+0
+104 KBytes
+[ 5]
+5.00-6.00 sec 20.2 MBytes
+170 Mbits/sec
+0
+104 KBytes
+[ 5]
+6.00-7.00 sec 19.0 MBytes
+159 Mbits/sec
+0
+104 KBytes
+[ 5]
+7.00-8.00 sec 19.4 MBytes
+163 Mbits/sec
+0
+104 KBytes
+[ 5]
+8.00-9.00 sec 20.0 MBytes
+168 Mbits/sec
+1
+104 KBytes
+[ 5]
+9.00-10.00 sec 19.4 MBytes
+162 Mbits/sec
+0
+104 KBytes
+- - - - - - - - - - - - - - - - - - - - - - - - [ ID] Interval
+Transfer
+Bitrate
+Retr
+[ 5]
+0.00-10.00 sec 196 MBytes
+164 Mbits/sec
+1
+sender
+[ 5]
+0.00-10.00 sec 196 MBytes
+164 Mbits/sec
+receiver
+107
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+iperf Done.
+wifi 的平均网络速率为 164 Mbits/sec。
+
+108
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+2). AP 模式
+MYD-JMX95X 系统提供了 ifup_wifi_ap 这个脚本文件来使用 ap 模式创建热点。
+root@myd-jmx95-15x15-lpddr5:~# ifup_wifi_ap
+udhcpc: no process found
+wpa_supplicant: no process found
+hostapd: no process found
+udhcpd: no process found
+ls: cannot access '/sys/class/rfkill/': No such file or directory
+[ 258.695026] audit: type=1325 audit(1781596554.736:27): table=nat family=2 entrie
+s=0 op=xt_register pid=890 comm="iptables"
+[ 258.706126] audit: type=1300 audit(1781596554.736:27): arch=c00000b7 syscall=
+209 success=yes exit=0 a0=4 a1=0 a2=40 a3=ffffd1008870 items=0 ppid=882 pid=8
+90 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=
+ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" key=(nu
+ll)
+[ 258.734220] audit: type=1327 audit(1781596554.736:27): proctitle=69707461626C
+6573002D74006E6174002D4100504F5354524F5554494E47002D73003139322E31363
+82E31302E312F3234002D6F0065746830002D6A004D415351554552414445
+[ 258.752670] audit: type=1325 audit(1781596554.744:28): table=nat family=2 entrie
+s=5 op=xt_replace pid=890 comm="iptables"
+[ 258.763640] audit: type=1300 audit(1781596554.744:28): arch=c00000b7 syscall=
+208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaaad5ff52d0 items=0 ppid=882 pid=
+890 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty
+=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" key=(n
+ull)
+[ 258.791684] audit: type=1327 audit(1781596554.744:28): proctitle=69707461626C
+6573002D74006E6174002D4100504F5354524F5554494E47002D73003139322E31363
+82E31302E312F3234002D6F0065746830002D6A004D415351554552414445
+rfkill: Cannot open RFKILL control device
+[ 259.748715] wlan: wlan0 Starting AP
+[ 259.753395] fw doesn't support 11ac
+[ 259.762604] UAP: 11n=0, chan=1, center_chan=0, band=0, width=0, 2Offset=0
+[ 259.769570] wlan: wlan0 AP started
+[ 259.774748] wlan: HostMlme wlan0 send deauth/disassoc
+[ 259.780896] Set AC=3, txop=47 cwmin=3, cwmax=7 aifs=1
+[ 259.786878] Set AC=2, txop=94 cwmin=7, cwmax=15 aifs=1
+[ 259.792838] Set AC=0, txop=0 cwmin=15, cwmax=63 aifs=3
+[ 259.798799] Set AC=1, txop=0 cwmin=15, cwmax=1023 aifs=7
+wlan0: interface state UNINITIALIZED->ENABLED
+wlan0: AP-ENABLED
+root@myd-jmx95-15x15-lpddr5:~# ifconfig wlan0
+wlan0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST> mtu 1500
+inet 192.168.10.1 netmask 255.255.255.0 broadcast 192.168.10.255
+inet6 fe80::9274:aeff:fed2:be7c prefixlen 64 scopeid 0x20<link>
+ether 90:74:ae:d2:be:7c txqueuelen 1000 (Ethernet)
+RX packets 570 bytes 60500 (59.0 KiB)
+RX errors 0 dropped 0 overruns 0 frame 0
+TX packets 125 bytes 11062 (10.8 KiB)
+109
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+TX errors 27 dropped 6 overruns 0 carrier 0
+
+软件评估指南
+
+collisions 0
+
+执行脚本执行成功后，会生成一个名字为 test，没有密码的热点。其他客户端可以直
+接连接网段为 192.168.10.xxx 网段 IP。
+
+110
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3). STA+AP 模式
+在 MYD-JMX95X 系统中，可通过 ifup_wifi_forward 脚本实现 STA+AP 模式功
+能。该模式下，开发板首先连接外部 Wi-Fi 热点获取网络连接，然后将网络转发至自身创
+建的 AP 热点，使其他终端设备能够通过该热点访问互联网。下面以连接 SSID 为
+MYIR_WH 的 Wi-Fi 热点为例，演示开发板在获取网络后创建 SSID 为 MYD-JMX95X
+的无线热点，并为连接该热点的终端提供网络接入服务。
+ 开启 STA+AP 模式
+root@myd-jmx95-15x15-lpddr5:~# ifup_wifi_forward -sta_ssid MYIR_WH -sta_passwd
+Myir@2016 -ap_ssid MYD-JMX95X -ap_passwd 12345678
+STA: MYIR_WH -> wlan0
+AP: MYD-JMX95X -> uap0 (192.168.3.1/24)
+Driver: nl80211
+Cleaning up previous state...
+[ 62.187651] audit: type=1325 audit(1781598679.216:27): table=nat family=2 entrie
+s=0 op=xt_register pid=784 comm="iptables"
+[ 62.198791] audit: type=1300 audit(1781598679.216:27): arch=c00000b7 syscall=
+209 success=yes exit=0 a0=4 a1=0 a2=40 a3=ffffe98b5c10 items=0 ppid=777 pid=7
+84 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=
+ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" key=(nu
+ll)
+[ 62.226892] audit: type=1327 audit(1781598679.216:27): proctitle=69707461626C6
+573002D74006E6174002D4600504F5354524F5554494E47
+[ 62.238209] audit: type=1325 audit(1781598679.236:28): table=nat family=2 entrie
+s=5 op=xt_replace pid=784 comm="iptables"
+[ 62.249167] audit: type=1300 audit(1781598679.236:28): arch=c00000b7 syscall=
+208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaab076839d0 items=0 ppid=777 pid
+=784 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tt
+y=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" key=
+(null)
+[ 62.277200] audit: type=1327 audit(1781598679.236:28): proctitle=69707461626C6
+573002D74006E6174002D4600504F5354524F5554494E47
+[ 62.288537] audit: type=1325 audit(1781598679.240:29): table=filter family=2 entri
+es=0 op=xt_register pid=789 comm="iptables"
+[ 62.299850] audit: type=1300 audit(1781598679.240:29): arch=c00000b7 syscall=
+209 success=yes exit=0 a0=4 a1=0 a2=40 a3=ffffe0fed950 items=0 ppid=777 pid=7
+89 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=
+ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" key=(nu
+ll)
+[ 62.327880] audit: type=1327 audit(1781598679.240:29): proctitle=69707461626C6
+573002D740066696C746572002D4600464F5257415244
+[ 62.339020] audit: type=1325 audit(1781598679.324:30): table=filter family=2 entri
+es=4 op=xt_replace pid=789 comm="iptables"
+[1/3] Connecting wlan0 to MYIR_WH...
+[ 63.533332] wlan: wlan0 START SCAN
+[ 67.869778] wlan: SCAN COMPLETED: scanned AP count=24
+111
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[ 72.880231] wlan: wlan0 START SCAN
+[ 77.910093] wlan: SCAN COMPLETED: scanned AP count=29
+[ 82.919372] wlan: wlan0 START SCAN
+[ 87.949145] wlan: SCAN COMPLETED: scanned AP count=28
+[ 87.956834] wlan: sched scan start
+[ 102.342560] wlan: Report sched_scan result
+[ 102.348426] wlan: sched scan stop
+[ 102.403337] wlan: HostMlme wlan0 send auth to bssid 58:XX:XX:XX:10:d3
+[ 102.513942] wlan0:
+[ 102.513966] wlan: HostMlme Auth received from 58:XX:XX:XX:10:d3
+[ 102.620291] wlan: HostMlme wlan0 Connected to bssid 58:XX:XX:XX:10:d3 succ
+essfully
+[ 102.648443] wlan0:
+[ 102.648463] wlan: Send EAPOL pkt to 58:XX:XX:XX:10:d3
+[ 102.775319] wlan0:
+[ 102.775345] wlan: Send EAPOL pkt to 58:XX:XX:XX:10:d3
+[ 102.807472] woal_cfg80211_set_rekey_data return: gtk_rekey_offload is DISABLE
+Connected to MYIR_WH on 2412MHz
+IP: 192.168.30.102, GW: 192.168.30.1
+[2/3] Starting AP on uap0...
+[ 107.571863] wlan: uap0 Starting AP
+[ 107.576136] fw doesn't support 11ac
+[ 107.583074] UAP: 11n=1, chan=1, center_chan=0, band=0, width=0, 2Offset=0
+[ 107.590219] wlan: uap0 AP started
+[ 107.723899] wlan: HostMlme uap0 send deauth/disassoc
+[ 107.731387] Set AC=3, txop=47 cwmin=3, cwmax=7 aifs=1
+[ 107.737413] Set AC=2, txop=94 cwmin=7, cwmax=15 aifs=1
+[ 107.743488] Set AC=0, txop=0 cwmin=15, cwmax=63 aifs=3
+[ 107.749533] Set AC=1, txop=0 cwmin=15, cwmax=1023 aifs=7
+SSID: MYD-JMX95X, Channel: 1MHz, Password: 12345678
+DHCP: 192.168.3.100 - 192.168.3.200
+[3/3] Setting up NAT and forwarding...
+Policy routing: 192.168.3.0/24 -> wlan0 via 192.168.30.1
+[ 109.862041] kauditd_printk_skb: 2 callbacks suppressed
+[ 109.862059] audit: type=1325 audit(1781598726.912:31): table=nat family=2 entrie
+s=5 op=xt_replace pid=1063 comm="iptables"
+[ 109.878541] audit: type=1300 audit(1781598726.912:31): arch=c00000b7 syscall=
+208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaaaec5bc9d0 items=0 ppid=777 pid
+=1063 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0
+tty=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" key
+=(null)
+[ 109.906700] audit: type=1327 audit(1781598726.912:31): proctitle=69707461626C
+6573002D74006E6174002D4600504F5354524F5554494E47
+NAT: 192.168[ 109.918031] audit: type=1325 audit(1781598726.928:32): table=
+nat family=2 entries=5 op=xt_replace pid=1064 comm="iptables"
+.3.0/24 -> MASQUE[ 109.930455] audit: type=1300 audit(1781598726.928:32): arch
+=c00000b7 syscall=208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaaaea0eb2d0 ite
+112
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+ms=0 ppid=777 pid=1064 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid
+=0 sgid=0 fsgid=0 tty=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtable
+s-legacy-multi" key=(null)
+RADE via wlan0
+[ 109.960048] audit: type=1327 audit(1781598726.928:32): proctitle=69707461626C
+6573002D74006E6174002D4100504F5354524F5554494E47002D73003139322E31363
+82E332E302F3234002D6F00776C616E30002D6A004D415351554552414445
+Forward: uap0 [ 109.979882] audit: type=1325 audit(1781598726.932:33): table=
+filter family=2 entries=4 op=xt_replace pid=1066 comm="iptables"
+<-> wlan0
+=== [ 109.992616] audit: type=1300 audit(1781598726.932:33): arch=c00000b7 sys
+call=208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaaac9e738b0 items=0 ppid=77
+7 pid=1066 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsg
+id=0 tty=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi"
+key=(null)
+Forwarding Ready [ 110.022172] audit: type=1327 audit(1781598726.932:33): procti
+tle=69707461626C6573002D740066696C746572002D4600464F5257415244
+===
+Connect clie[ 110.034758] audit: type=1325 audit(1781598726.956:34): table=filter f
+amily=2 entries=4 op=xt_replace pid=1067 comm="iptables"
+nts to 'MYD-JMX95X' (password: 12345678)
+Stop: /usr/bin/ifup_wifi_forward stop
+Status: /usr/bin/ifup_wifi_forward status
+ 查看状态
+root@myd-jmx95-15x15-lpddr5:~# ifup_wifi_forward status
+=== WiFi Forward Status ===
+STA (wlan0): 192.168.30.102/24
+AP (uap0): 192.168.3.1/24
+hostapd: 1 running
+udhcpd: 1 running
+NAT:
+1 rules
+ARP:
+192.168.3.100 lladdr 1e:b6:e4:ca:59:db STALE
+ 停止 STA+AP 模式
+root@myd-jmx95-15x15-lpddr5:~# ifup_wifi_forward stop
+Stopping WiFi forwarding...
+Cleaning up previous state...
+[ 753.053943] wlan: Received disassociation request on wlan0, reason: 3
+[ 753.060440] wlan: REASON: (Deauth) Sending STA is leaving (or has left) IBSS
+or ESS
+[ 753.366543] wlan: HostMlme uap0 send deauth/disassoc
+[ 753.371760] kauditd_printk_skb: 5 callbacks suppressed
+[ 753.371772] audit: type=1325 audit(1781599369.910:36): table=nat family=2 entrie
+s=6 op=xt_replace pid=1124 comm="iptables"
+[ 753.388056] audit: type=1300 audit(1781599369.910:36): arch=c00000b7 syscall=
+208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaaaf448cb70 items=0 ppid=1117 pi
+113
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+d=1124 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0
+tty=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" ke
+y=(null)
+[ 753.395304] wlan: uap0 Stopping AP
+[ 753.416307] audit: type=1327 audit(1781599369.910:36): proctitle=69707461626C
+6573002D74006E6174002D4600504F5354524F5554494E47
+[ 753.431068] audit: type=1325 audit(1781599369.910:37): table=filter family=2 entri
+es=6 op=xt_replace pid=1125 comm="iptables"
+[ 753.442403] audit: type=1300 audit(1781599369.910:37): arch=c00000b7 syscall=
+208 success=yes exit=0 a0=4 a1=0 a2=40 a3=aaaafc9aad30 items=0 ppid=1117 pi
+d=1125 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0
+tty=ttyLP0 ses=4294967295 comm="iptables" exe="/usr/sbin/xtables-legacy-multi" ke
+y=(null)
+[ 753.470635] audit: type=1327 audit(1781599369.910:37): proctitle=69707461626C
+6573002D740066696C746572002D4600464F5257415244
+[ 753.623814] wlan: uap0 AP stopped
+Done.
+
+114
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+6.3.2. 蓝牙功能
+系统使用 bluetoothctl 工具来管理蓝牙设备，它是一个交互式的命令行程序，下面以
+连接蓝牙音箱播放音频功能为例，操作如下：
+ 进入 bluetoothctl 交互界面
+root@myd-jmx95-15x15-lpddr5:~# bluetoothctl
+[bluetooth]# hci0 new_settings: powered bondable ssp br/edr le secure-conn cis-cen
+tral cis-peripheral iso-broadcaster sync-receiver
+[bluetooth]# Agent registered
+[bluetooth]# [CHG] Controller 90:74:AE:D2:BE:7D Pairable: yes
+ 开启蓝牙电源
+[bluetooth]# power on
+[bluetooth]# Changing power on succeeded
+ 注册并设置代理
+用于处理配对时的 PIN 码确认
+[bluetooth]# agent on
+Agent is already registered
+[bluetooth]# default-agent
+[bluetooth]# Default agent request successful
+ 扫描设备
+系统会开始搜索周围的蓝牙设备。记住你目标设备的 MAC 地址和名称。
+[bluetooth]#
+[bluetooth]#
+[bluetooth]#
+[bluetooth]#
+.......
+[bluetooth]#
+[bluetooth]#
+[bluetooth]#
+[bluetooth]#
+.......
+[bluetooth]#
+[bluetooth]#
+[bluetooth]#
+
+scan on
+SetDiscoveryFilter success
+hci0 type 7 discovering on
+Discovery started
+[NEW] Device 24:CF:24:90:3E:95 小爱音箱-9853
+[CHG] Device 84:5C:F3:24:9C:89 RSSI: 0xffffffc2 (-62)
+hci0 type 7 discovering off
+scan off
+[CHG] Device 54:66:E8:67:0A:2B RSSI is nil
+[CHG] Controller 90:74:AE:D2:BE:7D Discovering: no
+Discovery stopped
+
+ 配对设备
+根据提示确认 PIN 码，配对成功后会有 Pairing successful 提示。
+[bluetooth]# pair 24:CF:24:90:3E:95
+Attempting to pair with 24:CF:24:90:3E:95
+[bluetooth]# hci0 device_flags_changed: 24:CF:24:90:3E:95 (BR/EDR)
+[bluetooth]#
+supp: 0x00000001 curr: 0x00000000
+[bluetooth]# hci0 24:CF:24:90:3E:95 type BR/EDR connected eir_len 24
+115
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+[小爱音箱-9853]# exit
+ 音频播放测试
+root@myd-jmx95-15x15-lpddr5:~# cd /etc/myir_test/
+root@myd-jmx95-15x15-lpddr5:/etc/myir_test# ./myir_audio_play
+Please choose the file type to play:
+1. Play mp3 file
+2. Play wav file
+1
+Press 'k' to see a list of keyboard shortcuts.
+Now playing /usr/share/myir/Music/song.mp3
+Prerolling...
+====== BEEP: 4.10.2 build on Nov 21 2025 02:44:25. ======
+Core: MP3 decoder Wrapper build on Sep 8 2023 20:21:10
+file: /usr/lib/imx-mm/audio-codec/wrap/lib_mp3d_wrap_arm_elinux.so.3
+CODEC: BLN_MAD-MMCODECS_MP3D_ARM_02.13.01_ARMV8 build on Sep 8
+2023 17:49:07.
+===!!! Current pulsesink device is bluez_output.24_CF_24_90_3E_95.1 !!!===
+Redistribute latency...
+Redistribute latency...
+0:00:05.0 / 0:01:22.8
+
+116
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+7. 多媒体应用
+7.1. AUDIO
+MYD-JMX95X 开发板支持录音和音频播放功能，支持不同采样率、位深度和声道数
+的音频录制和播放。
+1). 录音功能
+根据 AUDIO 接口（J29）原理图所示，需要使用四段式圆孔头耳机，并将耳机插头完
+全插入接口中，根据需要选择对应的采样率、位深度和声道数，使用 arecord 命令进行录
+音操作。
+
+图 7-1. AUDIO 接口原理图
+
+root@myd-jmx95-15x15-lpddr5:~# arecord -Dplughw:0,0 -f S16_LE -d 10 -c 2 -r 8000 -t wav test.wav
+Recording WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 8000 Hz, Stereo
+root@myd-jmx95-15x15-lpddr5:~# ls test.wav
+test.wav
+ -D plughw:0,0：指定录音设备。hw:0,0 表示声卡 0 的设备 0，plughw 表示
+ALSA 会自动做格式/采样率转换，保证兼容
+ -f S16_LE：采样格式 Signed 16-bit Little Endian（常见的 PCM 格式，每个采
+样点占 16 位，字节序为小端）
+ -d 10：录音时长 10 秒
+ -c 2：声道数 2（立体声 Stereo）
+ -r 8000：采样率 8000 Hz
+ -t wav：输出文件格式 WAV 容器
+ test.wav：保存的文件名
+2). 播放功能
+以上面录制的 test.wav 音频文件为例，使用 aplay 命令进行音频文件的播放。
+root@myd-jmx95-15x15-lpddr5:~# aplay -Dplughw test.wav
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 8000 Hz, Stereo
+117
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+7.2. Camera
+本节采用系统自带 gstreamer，v4l2-utils，media-ctl 命令对米尔 DVP ov5640 摄像头
+(型号 MY-CAM003M)进行评估测试。主要测试摄像头的预览、抓帧（拍照）。
+1). 摄像头连接
+MYD-JMX95X 开发板使用的是 MIPI 接口的 MY-CAM003M 数字摄像头模块，详情见
+1.1 章中模块选型表中的链接。摄像头模块与开发板使用 24pin 的同面 FPC 排线。与开发
+板的连接如图所示。
+
+图 7-2. 摄像头连接
+
+2). 摄像头节点查看
+root@myd-jmx95-15x15-lpddr5:~# cam -l
+[0:06:57.956704269] [875] INFO Camera camera_manager.cpp:330 libcamera v0.0.
+0+6194-lf-6.12.49-2.2.0
+[0:06:57.992313147] [876] INFO MediaPipeline media_pipeline.cpp:194 Found pipeli
+ne: [ov5640 2-003c|0] -> [0|csidev-4ad30000.csi|1] -> [0|4ac10000.syscon:formatter@
+20|1] -> [2|crossbar]
+[0:06:57.992977557] [876] WARN CameraSensor camera_sensor_legacy.cpp:355 'o
+v5640 2-003c': Recommended V4L2 control 0x009a0922 not supported
+[0:06:57.993037348] [876] WARN CameraSensor camera_sensor_legacy.cpp:427 'o
+v5640 2-003c': The sensor kernel driver needs to be fixed
+[0:06:57.993061765] [876] WARN CameraSensor camera_sensor_legacy.cpp:429 'o
+v5640 2-003c': See Documentation/sensor_driver_requirements.rst in the libcamera s
+ources for more information
+[0:06:57.993828258] [876] WARN CameraSensor camera_sensor_legacy.cpp:595 'o
+v5640 2-003c': Failed to retrieve the camera location
+[0:06:57.993865507] [876] WARN CameraSensor camera_sensor_legacy.cpp:617 'o
+v5640 2-003c': Rotation control not available, default to 0 degrees
+[0:06:57.993960590] [876] INFO Camera camera_manager.cpp:220 Adding camera
+'/base/soc/bus@42000000/i2c@42530000/ov5640_mipi@3c' for pipeline handler imx
+8-isi
+Available cameras:
+1: 'ov5640' (/base/soc/bus@42000000/i2c@42530000/ov5640_mipi@3c)
+结果显示 OV5640 传感器已检测到并且 MIPI CSI 接口正常连接。
+118
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+3). 摄像头预览
+确认摄像头节点识别正常后，可使用 GStreamer 工具对摄像头进行实时预览测试。
+执行以下命令调用 libcamera 获取 OV5640 摄像头采集的视频数据，并通过显示设备实
+时输出预览画面：
+root@myd-jmx95-15x15-lpddr5:~# gst-launch-1.0 libcamerasrc camera-name=/base/soc/bus@42000000/i2c@42530000/ov5640_mipi@3c ! video/x-raw , width=1920, height=1080, format=YUY2 ! autovideosink
+Setting pipeline to PAUSED ...
+[0:14:39.536381695] [911] INFO Camera camera_manager.cpp:330 libcamera v0.0.
+0+6194-lf-6.12.49-2.2.0
+[0:14:39.569474753] [915] INFO MediaPipeline media_pipeline.cpp:194 Found pipeli
+ne: [ov5640 2-003c|0] -> [0|csidev-4ad30000.csi|1] -> [0|4ac10000.syscon:formatter@
+20|1] -> [2|crossbar]
+[0:14:39.570157459] [915] WARN CameraSensor camera_sensor_legacy.cpp:355 'o
+v5640 2-003c': Recommended V4L2 control 0x009a0922 not supported
+[0:14:39.570223834] [915] WARN CameraSensor camera_sensor_legacy.cpp:427 'o
+v5640 2-003c': The sensor kernel driver needs to be fixed
+[0:14:39.570249250] [915] WARN CameraSensor camera_sensor_legacy.cpp:429 'o
+v5640 2-003c': See Documentation/sensor_driver_requirements.rst in the libcamera s
+ources for more information
+[0:14:39.571027331] [915] WARN CameraSensor camera_sensor_legacy.cpp:595 'o
+v5640 2-003c': Failed to retrieve the camera location
+[0:14:39.571065497] [915] WARN CameraSensor camera_sensor_legacy.cpp:617 'o
+v5640 2-003c': Rotation control not available, default to 0 degrees
+[0:14:39.571160622] [915] INFO Camera camera_manager.cpp:220 Adding camera
+'/base/soc/bus@42000000/i2c@42530000/ov5640_mipi@3c' for pipeline handler imx
+8-isi
+Pipeline is live and does not need PREROLL ...
+Pipeline is PREROLLED ...
+Setting pipeline to PLAYING ...
+New clock: GstSystemClock
+[0:14:39.574802485] [916] INFO Camera camera.cpp:1215 configuring streams: (0)
+1920x1080-YUYV/Unset
+Redistribute latency...
+WARNING: from element /GstPipeline:pipeline0/GstAutoVideoSink:autovideosink0/Gst
+WaylandSink:autovideosink0-actual-sink-wayland: Pipeline construction is invalid, plea
+se add queues.
+Additional debug info:
+/usr/src/debug/gstreamer1.0/1.26.6.imx/libs/gst/base/gstbasesink.c(1248): gst_base_sin
+k_query_latency (): /GstPipeline:pipeline0/GstAutoVideoSink:autovideosink0/GstWaylan
+dSink:autovideosink0-actual-sink-wayland:
+Not enough buffering available for the processing deadline of 0:00:00.015000000,
+add enough queues to buffer 0:00:00.015000000 additional data. Shortening proce
+ssing latency to 0:00:00.000000000.
+WARNING: from element /GstPipeline:pipeline0/GstAutoVideoSink:autovideosink0/Gst
+WaylandSink:autovideosink0-actual-sink-wayland: Pipeline construction is invalid, plea
+se add queues.
+119
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+Additional debug info:
+/usr/src/debug/gstreamer1.0/1.26.6.imx/libs/gst/base/gstbasesink.c(1248): gst_base_sin
+k_query_latency (): /GstPipeline:pipeline0/GstAutoVideoSink:autovideosink0/GstWaylan
+dSink:autovideosink0-actual-sink-wayland:
+Not enough buffering available for the processing deadline of 0:00:00.015000000,
+add enough queues to buffer 0:00:00.015000000 additional data. Shortening proce
+ssing latency to 0:00:00.000000000.
+0:00:01.6 / 99:99:99.
+摄像头预览画面如下图：
+
+图 7-3. 预览画面图
+
+120
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+8. 图形系统
+8.1. Qt
+Qt 是一种跨平台 C++图形用户界面应用程序开发框架。它既可以开发 GUI 程序，也
+可用于开发非 GUI 程序，比如控制台工具和服务器。Qt 是面向对象的框架，使用特殊的
+代码生成扩展以及一些宏，Qt 很容易扩展，并且允许真正地组件编程。
+在 MYD-JMX95X 开发板上执行 mxapp2 命令启动图形演示程序。程序基于 Qt/QML
+开发，运行于 Wayland 显示环境。启动后系统完成界面资源加载并进入主界面，终端输出
+opened 等提示信息，表明应用程序已成功创建窗口并正常运行。开发板启动 mxapp2 在
+HDMI 上显示如图：
+root@myd-jmx95-15x15-lpddr5:~# which mxapp2
+/usr/bin/mxapp2
+root@myd-jmx95-15x15-lpddr5:~# mxapp2
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+Qt.qpa.wayland: Qtvirtualkeyboard currently is not supported at client-side, use Qt_I
+M_MODULES=Qtvirtualkeyboard at compositor-side.
+platform: "wayland"
+qml: settings.hmiBootCount is 4
+ALSA: no known output control found, skip volume init
+qml: qml platform wayland
+qml: onCompleted
+qml: HomeWinPop_QMLTYPE_10_QML_18(0xaaab0a30b9d0)opened
+在其他显示屏上显示 Qt demo 的操作都一致。
+
+图 8-1. Qt 界面主页面
+
+121
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+软件评估指南
+
+8.2. LVGL
+LVGL（Light and Versatile Graphics Library，轻量级多功能图形库）是一个开源
+的、用于嵌入式系统的图形库。它提供了创建具有美观界面的嵌入式 GUI（图形用户界
+面）所需的一切，包括丰富的图形元素、多种视觉效果和强大的硬件兼容性。可以把它想
+象成是 “嵌入式界的 Qt 或 Android UI 框架”，但它更轻量、资源占用更少，专门为资源
+有限的微控制器（MCU）和设备设计。
+MYD-JMX95X 开发板系统已经集成了 LVGL 的 demo，可以直接运行使用。下面在
+HDMI 上进行 LVGL demo 显示为例，操作如下：
+root@myd-jmx95-15x15-lpddr5:~# myir_lvgl -b wayland -W 1920 -H 1080
+ -b：图形显示后端，可以选择 wayland，fbdev，drm。使用 fbdev 时需要 kill
+all weston。
+ -W：设置显示窗口宽度为 xxx 像素，如(1920\1280\1024\800) 。
+ -H：设置显示窗口高度为 xxx 像素，如(1080\720\600\480)。
+在其他显示屏上显示 LVGL demo 的操作都一致，需要设置正确的分辨率。
+
+图 8-2. LVGL demo 显示图
+
+122
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+领先的嵌入式处理器模组厂商
+
+9. 参考资料
+ i.MX95 官方网站
+https://www.nxp.com/products/i.MX95
+
+ Linux kernel 开源社区
+https://www.kernel.org/
+
+ Yocto 开发指导
+https://www.yoctoproject.org/
+
+123
+深圳市米尔电子有限公司
+
+MYIR Electronics Limited
+
+Web: www.myir.cn
+
+Mail: sales.cn@myir.cn
+
+Tel: 0755-25622735
+
+软件评估指南
+
+
