@@ -7,11 +7,14 @@ runs/
 tmp/
 .tmp/
 dist/
-models/
+# Gazebo models/ 是工程资源，需要提交
+build/
+install/
+log/
+/artifacts/
 skill/reference/*.sqlite
 skill/reference/*.sqlite-*
 datasets/
-# AGENTS.md
 /.archify/
 /out.dat
 .vscode
